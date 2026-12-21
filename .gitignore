@@ -5,3 +5,4 @@ __pycache__/
 cli/saves/
 saves/
 *.log
+godot/.godot/

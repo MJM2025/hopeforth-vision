@@ -38,6 +38,10 @@ This repo is ready as a static site. Do not add a framework preset.
 
 Vercel should serve `index.html`, `css/`, `js/`, and `data/` as static files.
 
+## Godot version
+
+A simple third-person Godot 4 scene lives in `godot/`. Open `godot/project.godot` in Godot 4.3 or newer, then press Play. See `godot/README.md`.
+
 ## Terminal version
 
 The original Python command-line game is in `cli/`:
@@ -61,6 +65,7 @@ js/render.js        canvas drawing
 js/paths.js         relative asset URLs for subpath hosting
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
+godot/              Godot 4 third-person scene
 BUILD_GUIDE.md      full local and Vercel guide
 ```
 

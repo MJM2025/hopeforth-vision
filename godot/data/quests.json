@@ -1,0 +1,145 @@
+{
+  "first_steps": {
+    "title": "Finding Solid Ground",
+    "description": "Arrive, practice one grounding skill, and write one honest sentence.",
+    "auto_start": true,
+    "steps": [
+      {
+        "id": "arrive",
+        "text": "Arrive at the Safe Haven and notice how your body feels.",
+        "advance_on": {"action": "visit", "target": "safe_haven"}
+      },
+      {
+        "id": "ground",
+        "text": "Practice the 5-4-3-2-1 grounding technique.",
+        "advance_on": {"action": "technique", "target": "grounding_5_4_3_2_1"}
+      },
+      {
+        "id": "journal",
+        "text": "Write one honest sentence in your journal about the present moment.",
+        "advance_on": {"action": "journal"}
+      }
+    ],
+    "rewards": {"mood": 10, "resilience": 5, "awareness": 10}
+  },
+  "garden_presence": {
+    "title": "A Bench in the Garden",
+    "description": "Meet Mira in the Quiet Garden and stay long enough to notice what is here.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_mira",
+        "text": "Talk with Mira.",
+        "advance_on": {"action": "talk", "target": "mira"}
+      },
+      {
+        "id": "stay",
+        "text": "Stay for a moment of noticing, in conversation or with a grounding practice."
+      }
+    ],
+    "rewards": {"mood": 6, "awareness": 6, "resilience": 3}
+  },
+  "clear_no": {
+    "title": "A Clear No",
+    "description": "Talk with Rowan about limits, and practice naming one boundary in your own words.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_rowan",
+        "text": "Talk with Rowan in the Community Kitchen.",
+        "advance_on": {"action": "talk", "target": "rowan"}
+      },
+      {
+        "id": "name_limit",
+        "text": "Name a limit, even a small one, without apologizing for having it."
+      }
+    ],
+    "rewards": {"mood": 4, "resilience": 6, "awareness": 4}
+  },
+  "kinder_voice": {
+    "title": "A Kinder Voice",
+    "description": "Meet Soren at the overlook and try one self-compassion practice.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_soren",
+        "text": "Talk with Soren at the Hill Overlook.",
+        "advance_on": {"action": "talk", "target": "soren"}
+      },
+      {
+        "id": "practice",
+        "text": "Practice self-compassion, in conversation or with the technique.",
+        "advance_on": {"action": "technique", "target": "self_compassion"}
+      }
+    ],
+    "rewards": {"mood": 8, "resilience": 4}
+  },
+  "meet_the_critic": {
+    "title": "Meet the Inner Critic",
+    "description": "Sit with Jun in the library and notice a harsh thought without obeying it.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_jun",
+        "text": "Talk with Jun in the Lantern Library.",
+        "advance_on": {"action": "talk", "target": "jun"}
+      },
+      {
+        "id": "notice",
+        "text": "Notice the critic's sentence and try a thought record or leaves-on-a-stream practice."
+      }
+    ],
+    "rewards": {"awareness": 8, "resilience": 4}
+  },
+  "remembering_well": {
+    "title": "Remembering Well",
+    "description": "Walk the riverside with Elena and make room for what is missing.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_elena",
+        "text": "Talk with Elena on the Riverside Path.",
+        "advance_on": {"action": "talk", "target": "elena"}
+      },
+      {
+        "id": "remember",
+        "text": "Name one memory, feeling, or absence, without forcing a silver lining."
+      }
+    ],
+    "rewards": {"mood": 3, "awareness": 7, "resilience": 5}
+  },
+  "enough_for_today": {
+    "title": "Enough for Today",
+    "description": "Talk with Jordan and notice one place you may be overextending yourself.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_jordan",
+        "text": "Talk with Jordan in the Community Kitchen.",
+        "advance_on": {"action": "talk", "target": "jordan"}
+      },
+      {
+        "id": "notice_limit",
+        "text": "Name one place you are giving more than you have, without judging yourself for it."
+      }
+    ],
+    "rewards": {"mood": 4, "resilience": 5, "awareness": 5}
+  },
+  "rest_without_guilt": {
+    "title": "Rest Without a Trial",
+    "description": "Talk with Kai in the workshop and let rest count as part of the work.",
+    "auto_start": false,
+    "steps": [
+      {
+        "id": "talk_kai",
+        "text": "Talk with Kai in the Open Workshop.",
+        "advance_on": {"action": "talk", "target": "kai"}
+      },
+      {
+        "id": "rest",
+        "text": "Rest, or choose a slower pace in conversation."
+      }
+    ],
+    "rewards": {"energy": 10, "mood": 5, "resilience": 3}
+  }
+}
