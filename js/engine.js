@@ -1,3 +1,5 @@
+import { assetUrl } from "./paths.js";
+
 const DIALOGUE_MAP = {
   alex: "alex_first_meeting",
   jordan: "jordan_boundaries",
@@ -108,6 +110,7 @@ export class World {
     this.locations = locations || {};
     this.characters = characters || {};
     this.currentLocation = "safe_haven";
+    this.scene = "safe_haven";
   }
 
   resolveLocation(raw) {
@@ -122,6 +125,14 @@ export class World {
   }
 
   describe() {
+    if (this.scene === "town") {
+      const names = Object.values(this.locations).map((loc) => loc.name).filter(Boolean);
+      return [
+        "You are on the quiet paths of Hopeforth. Lanterns, gardens, and open doors wait nearby.",
+        `Places you can walk to: ${names.join(", ")}.`,
+        "Walk with the arrow keys, WASD, or the touch pad. Step into a doorway to enter.",
+      ].join("\n");
+    }
     const loc = this.locations[this.currentLocation] || {};
     const lines = [loc.description || "You are in an undefined place."];
     const people = this.peopleHere();
@@ -131,12 +142,14 @@ export class World {
       const labels = exits.map((exitId) => (this.locations[exitId] || {}).name || exitId);
       lines.push(`Paths: ${labels.join(", ")}.`);
     }
+    lines.push("The town path is just outside the door.");
     return lines.join("\n");
   }
 
   peopleHere() {
+    if (this.scene === "town") return [];
     return Object.entries(this.characters)
-      .filter(([, char]) => char.location === this.currentLocation)
+      .filter(([, char]) => char.location === this.currentLocation && this.scene === this.currentLocation)
       .map(([id, char]) => ({ id, ...char }));
   }
 
@@ -159,12 +172,30 @@ export class World {
       return { ok: false, text: "That path isn't open from here. Try one of the listed paths." };
     }
     this.currentLocation = resolved;
+    this.scene = resolved;
+    return { ok: true, text: this.describe() };
+  }
+
+  enterTown() {
+    this.scene = "town";
+    return this.describe();
+  }
+
+  enterLocation(locationId) {
+    const resolved = this.resolveLocation(locationId);
+    if (!this.locations[resolved]) return { ok: false, text: "You can't go there right now." };
+    this.currentLocation = resolved;
+    this.scene = resolved;
     return { ok: true, text: this.describe() };
   }
 
   loadState(data) {
     const loc = (data || {}).current_location;
     if (loc && this.locations[loc]) this.currentLocation = loc;
+    const scene = (data || {}).scene;
+    if (scene === "town") this.scene = "town";
+    else if (scene && this.locations[scene]) this.scene = scene;
+    else this.scene = this.currentLocation;
   }
 }
 
@@ -485,6 +516,7 @@ export class Game {
     this.quests = new QuestLog(this.player, this.questDefs);
     this.dialogue = new DialogueEngine(this.player, this.world, this.quests, this.dialogues);
     this.log = [];
+    this.pose = { scene: "safe_haven", x: 240, y: 272, facing: "up" };
   }
 
   bindSession() {
@@ -492,9 +524,13 @@ export class Game {
     this.quests = new QuestLog(this.player, this.questDefs);
     this.quests.player = this.player;
     const resume = this.player._resume || {};
-    if (resume.current_location) this.world.loadState({ current_location: resume.current_location });
+    if (resume.current_location || resume.scene) {
+      this.world.loadState({ current_location: resume.current_location, scene: resume.scene });
+    }
     if ("quests" in resume) this.quests.loadState(resume.quests || {});
     this.dialogue = new DialogueEngine(this.player, this.world, this.quests, this.dialogues);
+    if (resume.pose) this.pose = { ...this.pose, ...resume.pose };
+    else this.pose = { scene: this.world.scene, x: this.pose.x, y: this.pose.y, facing: this.pose.facing || "up" };
   }
 
   push(text) {
@@ -505,12 +541,15 @@ export class Game {
     this.player = new Player((name || "").trim() || "Traveler");
     this.bindSession();
     this.log = [];
+    this.world.enterLocation("safe_haven");
+    this.pose = { scene: "safe_haven", x: 240, y: 272, facing: "up" };
     this.player.markVisited(this.world.currentLocation);
     const notices = this.quests.noteAction("visit", this.world.currentLocation);
     this.push(`Welcome, ${this.player.name}.`);
     this.push(this.world.describe());
     notices.forEach((notice) => this.push(notice));
-    this.push("Use the buttons or type a command. Help lists everything. Crisis shows support resources.");
+    this.push("Walk with arrow keys, WASD, or the touch pad. Step through the door to visit the town. Stand near someone and press E or Talk.");
+    this.push("Buttons and typed commands still work. Help lists everything. Crisis shows support resources.");
     return this.snapshot();
   }
 
@@ -521,9 +560,57 @@ export class Game {
       quests: this.quests,
       dialogueOpen: Boolean(this.dialogue.currentDialogue),
       log: this.log,
-      location: this.world.locations[this.world.currentLocation] || {},
+      location: this.world.scene === "town"
+        ? { name: "Hopeforth Town", description: "Quiet paths between the town's places." }
+        : this.world.locations[this.world.currentLocation] || {},
       people: this.world.peopleHere(),
+      pose: this.pose,
+      scene: this.world.scene,
+      dialogue: this.currentDialogueView(),
     };
+  }
+
+  currentDialogueView() {
+    if (!this.dialogue.currentDialogue || !this.dialogue.currentNode) return null;
+    const node = ((this.dialogues[this.dialogue.currentDialogue] || {})[this.dialogue.currentNode]) || {};
+    const choices = this.dialogue.availableChoices();
+    return {
+      speaker: node.speaker || "Narrator",
+      text: node.text || "",
+      choices: choices.map((choice, index) => ({ index: index + 1, text: choice.text })),
+    };
+  }
+
+  setPose(pose) {
+    this.pose = {
+      scene: pose.scene || this.world.scene,
+      x: Number(pose.x),
+      y: Number(pose.y),
+      facing: pose.facing || "down",
+    };
+    this.world.scene = this.pose.scene;
+  }
+
+  visitLocation(locationId, pose) {
+    const result = this.world.enterLocation(locationId);
+    if (!result.ok) {
+      this.push(result.text);
+      return this.snapshot();
+    }
+    if (pose) this.setPose({ ...pose, scene: this.world.scene });
+    else this.pose.scene = this.world.scene;
+    this.player.markVisited(this.world.currentLocation);
+    this.push(result.text);
+    this.quests.noteAction("visit", this.world.currentLocation).forEach((notice) => this.push(notice));
+    return this.snapshot();
+  }
+
+  visitTown(pose) {
+    this.world.enterTown();
+    if (pose) this.setPose({ ...pose, scene: "town" });
+    else this.pose.scene = "town";
+    this.push(this.world.describe());
+    return this.snapshot();
   }
 
   run(command) {
@@ -601,11 +688,20 @@ export class Game {
       this.push(this.quests.summary());
       return this.snapshot();
     }
+    if (cmd === "go town" || cmd === "leave" || cmd === "exit town") {
+      return this.visitTown();
+    }
     if (cmd.startsWith("go ")) {
       const loc = cmd.slice(3).trim();
+      if (this.world.scene === "town") {
+        const resolved = this.world.resolveLocation(loc);
+        return this.visitLocation(resolved);
+      }
       const result = this.world.moveTo(loc);
       this.push(result.text);
       if (result.ok && this.world.resolveLocation(loc) === this.world.currentLocation) {
+        this.world.scene = this.world.currentLocation;
+        this.pose.scene = this.world.scene;
         this.player.markVisited(this.world.currentLocation);
         this.quests.noteAction("visit", this.world.currentLocation).forEach((notice) => this.push(notice));
       }
@@ -624,7 +720,7 @@ export class Game {
       this.push(`No conversation available with '${rawName}' right now.`);
       return this.snapshot();
     }
-    if (char.location !== this.world.currentLocation) {
+    if (this.world.scene === "town" || char.location !== this.world.currentLocation || this.world.scene !== char.location) {
       const place = (this.world.locations[char.location] || {}).name || "somewhere else";
       this.push(`${char.name || rawName} isn't here. You might find them at ${place}.`);
       return this.snapshot();
@@ -679,6 +775,8 @@ export class Game {
     const payload = {
       ...this.player.toDict(),
       current_location: this.world.currentLocation,
+      scene: this.world.scene,
+      pose: { ...this.pose, scene: this.world.scene },
       quests: this.quests.toDict(),
     };
     const saves = readSaves();
@@ -699,6 +797,8 @@ export class Game {
     this.player = Player.fromDict(data);
     this.player._resume = {
       current_location: data.current_location,
+      scene: data.scene,
+      pose: data.pose,
       quests: data.quests || { active: {} },
     };
     this.bindSession();
@@ -723,7 +823,9 @@ export function helpText() {
     "  talk <name>       – Start conversation (e.g. talk alex, talk mira)",
     "  1 / 2 / 3 ...     – Choose a dialogue option",
     "  quest / quests    – Check quest progress",
-    "  go <location>     – Move (e.g. go garden)",
+    "  walk              – Arrow keys, WASD, or the touch pad",
+    "  E / Talk          – Speak with someone nearby, or use a door",
+    "  go <location>     – Enter a place (e.g. go garden)",
     "  save              – Save the game in this browser",
     "  load              – Load a browser save",
     "  saves             – List save files",
@@ -739,7 +841,7 @@ export async function loadContent() {
   const names = ["locations", "characters", "dialogues", "techniques", "quests"];
   const entries = await Promise.all(
     names.map(async (name) => {
-      const response = await fetch(`data/${name}.json`);
+      const response = await fetch(assetUrl(`data/${name}.json`));
       if (!response.ok) throw new Error(`Could not load data/${name}.json`);
       return [name, await response.json()];
     })

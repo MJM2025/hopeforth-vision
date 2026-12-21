@@ -1,4 +1,14 @@
 import { Game, listSaveNames, loadContent } from "./engine.js";
+import {
+  INTERIORS,
+  TOWN,
+  collides,
+  doorAt,
+  getScene,
+  nearbyNpc,
+  spawnPose,
+} from "./maps.js";
+import { cameraFor, drawWorld } from "./render.js";
 
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -12,6 +22,13 @@ const commandInput = document.getElementById("command-input");
 const choiceRow = document.getElementById("choice-row");
 const pathButtons = document.getElementById("path-buttons");
 const peopleButtons = document.getElementById("people-buttons");
+const canvas = document.getElementById("world-canvas");
+const ctx = canvas.getContext("2d");
+const promptEl = document.getElementById("world-prompt");
+const talkBtn = document.getElementById("talk-btn");
+const dialogueOverlay = document.getElementById("dialogue-overlay");
+const dialogueSpeaker = document.getElementById("dialogue-speaker");
+const dialogueText = document.getElementById("dialogue-text");
 
 const journalDialog = document.getElementById("journal-dialog");
 const techniquesDialog = document.getElementById("techniques-dialog");
@@ -19,7 +36,13 @@ const saveDialog = document.getElementById("save-dialog");
 const loadDialog = document.getElementById("load-dialog");
 const crisisDialog = document.getElementById("crisis-dialog");
 
+const keys = new Set();
+const touchDirs = new Set();
 let game = null;
+let playing = false;
+let lastTime = 0;
+let doorLockUntil = 0;
+let lastPrompt = "";
 
 function fillSaveSelect(select, includeEmpty) {
   const names = listSaveNames();
@@ -39,6 +62,58 @@ function fillSaveSelect(select, includeEmpty) {
   return names;
 }
 
+function modalOpen() {
+  return [journalDialog, techniquesDialog, saveDialog, loadDialog, crisisDialog].some((dialog) => dialog.open);
+}
+
+function typingInField() {
+  const active = document.activeElement;
+  return active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+}
+
+function interiorSpawn(locationId) {
+  const room = INTERIORS[locationId] || INTERIORS.safe_haven;
+  return spawnPose(locationId, room.spawn.x, room.spawn.y, room.spawn.facing);
+}
+
+function townSpawn(locationId) {
+  const door = TOWN.doors[locationId] || TOWN.doors.safe_haven;
+  return spawnPose("town", door.spawnX, door.spawnY, "down");
+}
+
+function placeForScene(sceneId, locationId) {
+  if (sceneId === "town") return townSpawn(locationId || "safe_haven");
+  return interiorSpawn(sceneId || locationId || "safe_haven");
+}
+
+function syncPoseAfterTravel(previousScene) {
+  if (!game) return;
+  const scene = game.world.scene;
+  if (scene === previousScene && game.pose && game.pose.scene === scene) return;
+  const pose = placeForScene(scene, game.world.currentLocation);
+  game.setPose(pose);
+  doorLockUntil = performance.now() + 450;
+}
+
+function currentPrompt() {
+  if (!game || game.dialogue.currentDialogue) return "";
+  const pose = game.pose;
+  const scene = getScene(pose.scene);
+  const npc = nearbyNpc(scene, pose.x, pose.y);
+  if (npc) {
+    const name = (game.characters[npc.id] || {}).name || npc.id;
+    return `E / Talk: speak with ${name}`;
+  }
+  const door = doorAt(scene, pose.x, pose.y);
+  if (door && door.type === "enter") {
+    const place = (game.locations[door.locationId] || {}).name || door.locationId;
+    return `Walk in to enter ${place}`;
+  }
+  if (door && door.type === "exit") return "Walk out to the town path";
+  if (pose.scene !== "town") return "Walk to the door to return to town";
+  return "Walk to a doorway to visit a place";
+}
+
 function render(snapshot) {
   const player = snapshot.player;
   document.getElementById("status-name").textContent = player.name;
@@ -51,14 +126,29 @@ function render(snapshot) {
   document.getElementById("location-name").textContent = snapshot.location.name || "Unknown place";
 
   pathButtons.innerHTML = "";
-  (snapshot.location.exits || []).forEach((exitId) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    const exit = game.world.locations[exitId] || {};
-    button.textContent = exit.name || exitId;
-    button.addEventListener("click", () => runCommand(`go ${exitId}`));
-    pathButtons.append(button);
-  });
+  if (snapshot.scene === "town") {
+    Object.entries(game.world.locations).forEach(([locationId, loc]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = loc.name || locationId;
+      button.addEventListener("click", () => runCommand(`go ${locationId}`));
+      pathButtons.append(button);
+    });
+  } else {
+    const townButton = document.createElement("button");
+    townButton.type = "button";
+    townButton.textContent = "Town path";
+    townButton.addEventListener("click", () => runCommand("go town"));
+    pathButtons.append(townButton);
+    (snapshot.location.exits || []).forEach((exitId) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      const exit = game.world.locations[exitId] || {};
+      button.textContent = exit.name || exitId;
+      button.addEventListener("click", () => runCommand(`go ${exitId}`));
+      pathButtons.append(button);
+    });
+  }
 
   peopleButtons.innerHTML = "";
   snapshot.people.forEach((person) => {
@@ -79,6 +169,15 @@ function render(snapshot) {
 
   const choices = game.dialogue.availableChoices();
   choiceRow.innerHTML = "";
+  if (snapshot.dialogue) {
+    dialogueOverlay.classList.remove("hidden");
+    dialogueSpeaker.textContent = snapshot.dialogue.speaker;
+    dialogueText.textContent = snapshot.dialogue.text;
+  } else {
+    dialogueOverlay.classList.add("hidden");
+    dialogueSpeaker.textContent = "";
+    dialogueText.textContent = "";
+  }
   if (game.dialogue.currentDialogue && choices.length) {
     choiceRow.classList.remove("hidden");
     choices.forEach((choice, index) => {
@@ -95,9 +194,14 @@ function render(snapshot) {
   } else {
     choiceRow.classList.add("hidden");
   }
+
+  const prompt = currentPrompt();
+  promptEl.textContent = prompt;
+  lastPrompt = prompt;
 }
 
 function runCommand(command) {
+  const previousScene = game.world.scene;
   const cmd = String(command || "").trim().toLowerCase();
   if (cmd === "journal") {
     const recent = game.player.journal.slice(-8);
@@ -154,7 +258,109 @@ function runCommand(command) {
     return;
   }
   game.run(command);
+  syncPoseAfterTravel(previousScene);
   render(game.snapshot());
+}
+
+function interact() {
+  if (!game || !playing || game.dialogue.currentDialogue || modalOpen()) return;
+  const pose = game.pose;
+  const scene = getScene(pose.scene);
+  const npc = nearbyNpc(scene, pose.x, pose.y);
+  if (npc) {
+    runCommand(`talk ${npc.id}`);
+    return;
+  }
+  const door = doorAt(scene, pose.x, pose.y);
+  if (door && door.type === "enter") {
+    game.visitLocation(door.locationId, interiorSpawn(door.locationId));
+    doorLockUntil = performance.now() + 450;
+    render(game.snapshot());
+  } else if (door && door.type === "exit") {
+    game.visitTown(townSpawn(door.locationId));
+    doorLockUntil = performance.now() + 450;
+    render(game.snapshot());
+  }
+}
+
+function movePlayer(dt) {
+  if (!game || !playing || game.dialogue.currentDialogue || modalOpen() || typingInField()) return;
+  let dx = 0;
+  let dy = 0;
+  if (keys.has("arrowleft") || keys.has("a") || touchDirs.has("left")) dx -= 1;
+  if (keys.has("arrowright") || keys.has("d") || touchDirs.has("right")) dx += 1;
+  if (keys.has("arrowup") || keys.has("w") || touchDirs.has("up")) dy -= 1;
+  if (keys.has("arrowdown") || keys.has("s") || touchDirs.has("down")) dy += 1;
+  if (!dx && !dy) return;
+
+  const length = Math.hypot(dx, dy) || 1;
+  const speed = 118;
+  const pose = game.pose;
+  const scene = getScene(pose.scene);
+  const nextX = pose.x + (dx / length) * speed * dt;
+  const nextY = pose.y + (dy / length) * speed * dt;
+  if (!collides(scene, nextX, pose.y)) pose.x = nextX;
+  if (!collides(scene, pose.x, nextY)) pose.y = nextY;
+  if (Math.abs(dx) > Math.abs(dy)) pose.facing = dx < 0 ? "left" : "right";
+  else pose.facing = dy < 0 ? "up" : "down";
+  game.setPose(pose);
+
+  if (performance.now() < doorLockUntil) return;
+  const door = doorAt(scene, pose.x, pose.y);
+  if (door && door.type === "enter") {
+    game.visitLocation(door.locationId, interiorSpawn(door.locationId));
+    doorLockUntil = performance.now() + 450;
+    render(game.snapshot());
+  } else if (door && door.type === "exit") {
+    game.visitTown(townSpawn(door.locationId));
+    doorLockUntil = performance.now() + 450;
+    render(game.snapshot());
+  }
+}
+
+function fitCanvas() {
+  const wrap = canvas.parentElement;
+  const width = Math.max(280, Math.floor(wrap.clientWidth));
+  const height = Math.max(260, Math.min(440, Math.floor(width * 0.62)));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+}
+
+function frame(time) {
+  const dt = Math.min(0.05, (time - lastTime) / 1000 || 0.016);
+  lastTime = time;
+  if (playing && game) {
+    fitCanvas();
+    movePlayer(dt);
+    const camera = cameraFor(game.pose, canvas);
+    const prompt = currentPrompt();
+    if (prompt !== lastPrompt) {
+      promptEl.textContent = prompt;
+      lastPrompt = prompt;
+    }
+    drawWorld(ctx, {
+      pose: game.pose,
+      camera,
+      time,
+      characters: game.characters,
+      prompt,
+    });
+  }
+  requestAnimationFrame(frame);
+}
+
+function beginPlay() {
+  playing = true;
+  if (!game.pose || !Number.isFinite(game.pose.x)) {
+    game.setPose(placeForScene(game.world.scene, game.world.currentLocation));
+  } else {
+    game.pose.scene = game.world.scene;
+  }
+  doorLockUntil = performance.now() + 450;
+  render(game.snapshot());
+  canvas.focus({ preventScroll: true });
 }
 
 async function boot() {
@@ -178,8 +384,7 @@ startForm.addEventListener("submit", (event) => {
   gameScreen.classList.remove("hidden");
   if (saveName) game.load(saveName);
   else game.startNew(name);
-  render(game.snapshot());
-  commandInput.focus({ preventScroll: true });
+  beginPlay();
 });
 
 commandForm.addEventListener("submit", (event) => {
@@ -196,6 +401,7 @@ document.querySelectorAll("[data-cmd]").forEach((button) => {
 
 document.getElementById("save-btn").addEventListener("click", () => runCommand("save"));
 document.getElementById("load-btn").addEventListener("click", () => runCommand("load"));
+talkBtn.addEventListener("click", () => interact());
 
 document.getElementById("journal-form").addEventListener("submit", (event) => {
   const submitter = event.submitter;
@@ -219,9 +425,47 @@ document.getElementById("load-form").addEventListener("submit", (event) => {
     const name = document.getElementById("load-name").value;
     if (name) {
       game.load(name);
-      render(game.snapshot());
+      beginPlay();
     }
   }
 });
 
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key) && playing && !typingInField()) {
+    event.preventDefault();
+  }
+  keys.add(key);
+  if ((key === "e" || key === "enter" || key === " ") && playing && !typingInField() && !modalOpen()) {
+    if (game && game.dialogue.currentDialogue && (key === "enter" || key === " ")) return;
+    event.preventDefault();
+    interact();
+  }
+});
+
+window.addEventListener("keyup", (event) => {
+  keys.delete(event.key.toLowerCase());
+});
+
+document.querySelectorAll("[data-dir]").forEach((button) => {
+  const dir = button.dataset.dir;
+  const start = (event) => {
+    event.preventDefault();
+    touchDirs.add(dir);
+  };
+  const end = (event) => {
+    event.preventDefault();
+    touchDirs.delete(dir);
+  };
+  button.addEventListener("pointerdown", start);
+  button.addEventListener("pointerup", end);
+  button.addEventListener("pointerleave", end);
+  button.addEventListener("pointercancel", end);
+});
+
+canvas.addEventListener("pointerdown", () => {
+  canvas.focus({ preventScroll: true });
+});
+
 boot();
+requestAnimationFrame(frame);

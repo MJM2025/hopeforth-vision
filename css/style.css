@@ -37,7 +37,10 @@ body {
 }
 
 .banner {
-  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 12px 20px;
   background: #2f403b;
   color: #f4efe6;
   line-height: 1.45;
@@ -51,7 +54,7 @@ body {
 .banner p { margin: 0; }
 
 main {
-  width: min(1120px, calc(100% - 24px));
+  width: min(1180px, calc(100% - 24px));
   margin: 20px auto 40px;
 }
 
@@ -66,6 +69,7 @@ main {
 .start-panel { max-width: 640px; margin: 24px auto; }
 h1, h2 { margin-top: 0; }
 .lede, .muted { color: var(--muted); }
+.how-to { margin-bottom: 0; }
 label { display: block; margin: 12px 0 6px; }
 input, select, textarea, button {
   font: inherit;
@@ -98,7 +102,7 @@ button.primary {
 
 .game {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 280px 1fr;
   gap: 16px;
 }
 .sidebar { display: grid; gap: 16px; align-content: start; }
@@ -124,25 +128,92 @@ button.primary {
 .action-grid button { flex: 1 1 42%; }
 .stage {
   min-height: 0;
-  height: min(70vh, 720px);
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
+.world-wrap {
+  position: relative;
+  background: #6f945c;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+#world-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: none;
+  touch-action: none;
+}
+.world-prompt {
+  margin: 0;
+  padding: 8px 12px;
+  background: #2f403b;
+  color: #f4efe6;
+  min-height: 2.2em;
+}
+.dialogue-overlay {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 48px;
+  background: rgba(255, 250, 243, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  max-height: 46%;
+  overflow: auto;
+}
+.dialogue-overlay .choice-row { margin-top: 8px; }
+.dialogue-speaker {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.dialogue-overlay p { margin: 0; }
+.touch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dpad {
+  display: grid;
+  grid-template-columns: 48px 48px 48px;
+  grid-template-rows: 48px 48px 48px;
+  gap: 4px;
+}
+.dpad-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+}
+.dpad-btn.up { grid-column: 2; grid-row: 1; }
+.dpad-btn.left { grid-column: 1; grid-row: 2; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down { grid-column: 2; grid-row: 3; }
+.talk-btn { min-width: 140px; }
 .transcript {
-  flex: 1;
   overflow: auto;
   white-space: pre-wrap;
   line-height: 1.5;
   padding-right: 6px;
-  min-height: 240px;
+  min-height: 120px;
+  max-height: 180px;
+  background: #f7f1e7;
+  border-radius: 12px;
+  padding: 10px 12px;
 }
 .transcript p { margin: 0 0 12px; }
-.choice-row { margin: 12px 0; }
+.choice-row { margin: 4px 0; }
 .command-form {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  margin-top: 12px;
 }
 .hidden { display: none !important; }
 .error { color: var(--crisis); }
@@ -179,6 +250,20 @@ dialog::backdrop { background: rgba(44, 38, 31, 0.35); }
 .technique-card h3 { margin: 0 0 4px; font-size: 1rem; }
 
 @media (max-width: 840px) {
-  .game { grid-template-columns: 1fr; }
-  .stage { height: min(60vh, 560px); }
+  .game {
+    display: flex;
+    flex-direction: column;
+  }
+  .stage { order: -1; }
+  .transcript { max-height: 140px; }
+  .banner { font-size: 0.92rem; }
+  .dialogue-overlay {
+    position: static;
+    max-height: none;
+    margin: 8px;
+  }
+  .choice-row button {
+    flex: 1 1 100%;
+    text-align: left;
+  }
 }
