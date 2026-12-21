@@ -6,7 +6,7 @@
     <title>Hopeforth Vision</title>
     <meta
       name="description"
-      content="A supportive fictional text RPG. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+      content="A supportive fictional top-down RPG. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
@@ -23,9 +23,9 @@
 
     <main id="main">
       <section id="start-screen" class="panel start-panel">
-        <h1>Mental Health RPG</h1>
+        <h1>Hopeforth Town</h1>
         <p class="lede">
-          Walk a quiet town, talk with people who listen, and try optional practices.
+          Walk a quiet town, visit each place, talk with people who listen, and try optional practices.
           You can stop, rest, or leave whenever you want.
         </p>
         <form id="start-form">
@@ -39,6 +39,10 @@
           </div>
           <button type="submit" class="primary">Begin</button>
         </form>
+        <p class="muted how-to">
+          Move with arrow keys, WASD, or the touch pad. Step into a doorway to enter a place.
+          Stand near someone and press E or Talk.
+        </p>
         <p id="load-error" class="error hidden"></p>
       </section>
 
@@ -81,8 +85,25 @@
         </aside>
 
         <section class="stage panel">
+          <div class="world-wrap">
+            <canvas id="world-canvas" tabindex="0" aria-label="Hopeforth town map"></canvas>
+            <div id="dialogue-overlay" class="dialogue-overlay hidden">
+              <p id="dialogue-speaker" class="dialogue-speaker"></p>
+              <p id="dialogue-text"></p>
+              <div id="choice-row" class="choice-row hidden"></div>
+            </div>
+            <p id="world-prompt" class="world-prompt"></p>
+          </div>
+          <div class="touch-bar">
+            <div class="dpad" aria-label="Touch movement">
+              <button type="button" class="dpad-btn up" data-dir="up" aria-label="Walk up">▲</button>
+              <button type="button" class="dpad-btn left" data-dir="left" aria-label="Walk left">◀</button>
+              <button type="button" class="dpad-btn right" data-dir="right" aria-label="Walk right">▶</button>
+              <button type="button" class="dpad-btn down" data-dir="down" aria-label="Walk down">▼</button>
+            </div>
+            <button type="button" id="talk-btn" class="primary talk-btn">Talk / Enter</button>
+          </div>
           <div id="transcript" class="transcript" tabindex="0"></div>
-          <div id="choice-row" class="choice-row hidden"></div>
           <form id="command-form" class="command-form">
             <label class="sr-only" for="command-input">Command</label>
             <input id="command-input" autocomplete="off" placeholder="Type a command, e.g. talk alex" />

@@ -1,7 +1,7 @@
 {
   "name": "hopeforth-vision",
   "private": true,
-  "description": "Hopeforth Vision browser RPG. Static site, no build step.",
+  "description": "Hopeforth Vision top-down browser RPG. Static site, no build step.",
   "scripts": {
     "start": "python3 -m http.server 4173",
     "serve": "python3 -m http.server 4173"

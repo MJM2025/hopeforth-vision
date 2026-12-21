@@ -10,12 +10,12 @@ If you are in crisis, contact local emergency services or a crisis line (for exa
 
 ## 1. What you are building
 
-Hopeforth Vision is a supportive, fictional text RPG about emotional awareness, coping skills, and gentle self-reflection.
+Hopeforth Vision is a supportive, fictional top-down RPG about emotional awareness, coping skills, and gentle self-reflection.
 
 The live site is a **static browser game**:
 
 - Enter a name
-- Walk seven locations
+- Walk a town and enter seven locations
 - Talk with eight characters
 - Choose dialogue options
 - Practice optional techniques
@@ -62,7 +62,10 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── css/style.css
 ├── js/
 │   ├── engine.js           # player, world, dialogue, quests, saves
-│   └── app.js              # buttons, forms, transcript
+│   ├── app.js              # walking, touch, dialogue, buttons
+│   ├── maps.js             # town and location maps
+│   ├── render.js           # canvas drawing
+│   └── paths.js            # relative URLs for /hopeforth-vision/
 ├── data/
 │   ├── locations.json
 │   ├── characters.json
@@ -131,24 +134,23 @@ Stop the server with `Ctrl+C`.
 4. Click **Begin**.
 5. You arrive at **Safe Haven**. The starter quest **Finding Solid Ground** begins.
 
+Walk with the arrow keys, WASD, or the on-screen pad. Step through the south door to reach the town path, then walk into another doorway to visit that place. Stand near a person and press **E** or **Talk**.
+
 A short play path:
 
 ```text
-look
-techniques
-use grounding_5_4_3_2_1
-journal
-talk alex
+walk up to Alex, press E
 1
-go garden
-talk mira
+walk out the door
+walk to Quiet Garden and enter
+walk to Mira, press E
 1
 save
 ```
 
-You can do the same things with buttons:
+You can do the same things with buttons and commands:
 
-- Path buttons move you
+- Path buttons enter a place
 - **Talk: Alex** starts a conversation
 - Numbered choice buttons answer dialogue
 - **Techniques** → **Practice**
@@ -175,7 +177,8 @@ The command box accepts the same commands as the terminal game. Commands are cas
 | `talk <name>` | Start a conversation, for example `talk alex` |
 | `1` / `2` / `3` … | Choose a dialogue option |
 | `quest` or `quests` | Show active and completed quests |
-| `go <location>` | Move, for example `go garden` |
+| `go <location>` | Enter a place, for example `go garden` |
+| `go town` | Step back onto the town path |
 | `save` | Save in this browser |
 | `load` | Load a browser save |
 | `saves` | List browser saves |
@@ -476,6 +479,6 @@ Then open the page and confirm:
 python3 -m http.server 4173
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173), enter a name, then: Look → Talk: Alex → Quiet Garden → Save.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173), enter a name, then: walk to Alex → Talk → Quiet Garden → Save.
 
 Vercel: Framework **Other**, root **repository root**, empty build command, empty output directory.

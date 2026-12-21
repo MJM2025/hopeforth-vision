@@ -1,6 +1,6 @@
 # Hopeforth Vision
 
-A supportive, fictional text RPG about emotional awareness, coping skills, and gentle self-reflection.
+A supportive, fictional top-down RPG about emotional awareness, coping skills, and gentle self-reflection.
 
 **This is not therapy**, diagnosis, or a substitute for professional mental health care.  
 If you are in crisis, contact local emergency services or a crisis line (for example **988** in the United States).
@@ -19,7 +19,9 @@ Then open [http://127.0.0.1:4173](http://127.0.0.1:4173).
 
 You can also run `npm start` if Node is installed; that script only starts the same static server.
 
-Enter a name, then use the buttons or type commands such as `look`, `talk alex`, `go garden`, `use grounding_5_4_3_2_1`, `save`, and `load`.
+Enter a name, then walk the town with arrow keys, WASD, or the touch pad. Step into a doorway to visit a place. Stand near someone and press **E** or **Talk**. You can still use buttons or type commands such as `look`, `talk alex`, `go garden`, `use grounding_5_4_3_2_1`, `save`, and `load`.
+
+Asset paths are relative, so the same files work at `/` and under `/hopeforth-vision/`.
 
 ## Vercel
 
@@ -53,7 +55,10 @@ Python 3.10+ is enough. The CLI uses only the standard library and writes saves 
 index.html          browser game
 css/style.css
 js/engine.js        game rules ported from the Python version
-js/app.js           page UI
+js/app.js           walking, touch controls, dialogue, and page UI
+js/maps.js          town and location maps
+js/render.js        canvas drawing
+js/paths.js         relative asset URLs for subpath hosting
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
 BUILD_GUIDE.md      full local and Vercel guide
