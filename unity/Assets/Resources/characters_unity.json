@@ -1,0 +1,68 @@
+{
+  "characters": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "dialogue": "alex_first_meeting",
+      "laterDialogue": "alex_check_in",
+      "laterRelationship": 12,
+      "laterFlag": "met_alex"
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "dialogue": "mira_anxiety",
+      "laterDialogue": "mira_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_mira"
+    },
+    {
+      "id": "rowan",
+      "name": "Rowan",
+      "dialogue": "rowan_boundaries",
+      "laterDialogue": "rowan_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_rowan"
+    },
+    {
+      "id": "soren",
+      "name": "Soren",
+      "dialogue": "soren_self_compassion",
+      "laterDialogue": "soren_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_soren"
+    },
+    {
+      "id": "jun",
+      "name": "Jun",
+      "dialogue": "jun_inner_critic",
+      "laterDialogue": "jun_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_jun"
+    },
+    {
+      "id": "elena",
+      "name": "Elena",
+      "dialogue": "elena_grief",
+      "laterDialogue": "elena_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_elena"
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "dialogue": "kai_pacing",
+      "laterDialogue": "kai_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_kai"
+    },
+    {
+      "id": "jordan",
+      "name": "Jordan",
+      "dialogue": "jordan_boundaries",
+      "laterDialogue": "jordan_later",
+      "laterRelationship": 12,
+      "laterFlag": "met_jordan"
+    }
+  ]
+}

@@ -38,6 +38,10 @@ This repo is ready as a static site. Do not add a framework preset.
 
 Vercel should serve `index.html`, `css/`, `js/`, and `data/` as static files.
 
+## Unity version
+
+A Unity 2022.3 LTS project is in `unity/`. Open that folder in Unity Hub on your computer. See `unity/README.md` for the exact steps. The Unity Editor was not run while those files were prepared, and the scene was not played here.
+
 ## Terminal version
 
 The original Python command-line game is in `cli/`:
@@ -61,6 +65,7 @@ js/render.js        canvas drawing
 js/paths.js         relative asset URLs for subpath hosting
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
+unity/              Unity 2022.3 LTS project files
 BUILD_GUIDE.md      full local and Vercel guide
 ```
 

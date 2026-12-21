@@ -5,3 +5,11 @@ __pycache__/
 cli/saves/
 saves/
 *.log
+unity/Library/
+unity/Temp/
+unity/Obj/
+unity/Logs/
+unity/UserSettings/
+unity/MemoryCaptures/
+unity/*.csproj
+unity/*.sln
