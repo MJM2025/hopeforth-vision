@@ -1,0 +1,1462 @@
+{
+  "alex_first_meeting": {
+    "start": {
+      "speaker": "Alex",
+      "text": "Hey... you look like you've been carrying a lot lately. Want to sit for a bit? No pressure.",
+      "effects": {
+        "set_flag": "met_alex"
+      },
+      "choices": [
+        {
+          "text": "Yeah... I could use a minute.",
+          "next": "sit_down",
+          "effects": {
+            "mood": 3,
+            "relationship.alex": 5
+          }
+        },
+        {
+          "text": "I'm fine. Just passing through.",
+          "next": "polite_decline",
+          "effects": {
+            "relationship.alex": -2
+          }
+        },
+        {
+          "text": "Actually, I've been practicing grounding. Want me to show you?",
+          "next": "share_technique",
+          "condition": "has_technique grounding_5_4_3_2_1",
+          "effects": {
+            "relationship.alex": 8,
+            "awareness": 5
+          }
+        }
+      ]
+    },
+    "sit_down": {
+      "speaker": "Alex",
+      "text": "Good. Sometimes just being still helps. How are you really doing right now?",
+      "choices": [
+        {
+          "text": "Pretty low... maybe a 3 or 4.",
+          "next": "low_mood",
+          "condition": "mood <= 45",
+          "effects": {
+            "relationship.alex": 6
+          }
+        },
+        {
+          "text": "Somewhere in the middle.",
+          "next": "mid_mood",
+          "effects": {
+            "relationship.alex": 4
+          }
+        },
+        {
+          "text": "Surprisingly okay today.",
+          "next": "higher_mood",
+          "condition": "mood >= 55",
+          "effects": {
+            "relationship.alex": 3
+          }
+        }
+      ]
+    },
+    "low_mood": {
+      "speaker": "Alex",
+      "text": "Thanks for being honest. That takes courage. Want to try a short breathing exercise together, or would you rather just sit quietly?",
+      "choices": [
+        {
+          "text": "Let's try the breathing.",
+          "next": "do_breathing",
+          "effects": {
+            "mood": 8,
+            "energy": -3,
+            "relationship.alex": 7
+          }
+        },
+        {
+          "text": "Quiet is better right now.",
+          "next": "quiet_support",
+          "effects": {
+            "mood": 4,
+            "relationship.alex": 5
+          }
+        }
+      ]
+    },
+    "do_breathing": {
+      "speaker": "Alex",
+      "text": "Okay. In for 4... hold 4... out for 4... hold 4.\n\n(You complete the box breathing together.)",
+      "effects": {
+        "mood": 6,
+        "add_technique": "breathing_box"
+      },
+      "choices": [
+        {
+          "text": "That actually helped a bit.",
+          "next": "end_supported",
+          "effects": {
+            "resilience": 4,
+            "relationship.alex": 5
+          }
+        }
+      ]
+    },
+    "quiet_support": {
+      "speaker": "Alex",
+      "text": "I'm right here. No need to talk if you don't want to. Just breathe.",
+      "is_end": true,
+      "effects": {
+        "mood": 5,
+        "relationship.alex": 8
+      }
+    },
+    "share_technique": {
+      "speaker": "Alex",
+      "text": "I'd like that. Teach me?",
+      "choices": [
+        {
+          "text": "Okay, here's the 5-4-3-2-1...",
+          "next": "teach_grounding",
+          "effects": {
+            "awareness": 8,
+            "relationship.alex": 10
+          }
+        }
+      ]
+    },
+    "teach_grounding": {
+      "speaker": "Narrator",
+      "text": "You walk Alex through the grounding technique. They listen carefully and try it with you.",
+      "effects": {
+        "mood": 7,
+        "resilience": 5
+      },
+      "is_end": true
+    },
+    "polite_decline": {
+      "speaker": "Alex",
+      "text": "Alright. Door's open if you change your mind. Take care of yourself out there.",
+      "is_end": true
+    },
+    "end_supported": {
+      "speaker": "Alex",
+      "text": "I'm glad. You don't have to carry everything alone, okay?",
+      "is_end": true,
+      "effects": {
+        "resilience": 6
+      }
+    },
+    "mid_mood": {
+      "speaker": "Alex",
+      "text": "Middle is still valid. Some days that's a win.",
+      "is_end": true,
+      "effects": {
+        "relationship.alex": 5
+      }
+    },
+    "higher_mood": {
+      "speaker": "Alex",
+      "text": "Nice. Glad to hear it.",
+      "is_end": true
+    }
+  },
+  "alex_check_in": {
+    "start": {
+      "speaker": "Alex",
+      "text": "You're back. I saved the quieter chair. How has the day been treating you?",
+      "choices": [
+        {
+          "text": "Honestly, mixed. I wanted a familiar face.",
+          "next": "mixed",
+          "effects": {
+            "relationship.alex": 4,
+            "mood": 2
+          }
+        },
+        {
+          "text": "I practiced something and wanted to tell you.",
+          "next": "share_practice",
+          "condition": "has_technique grounding_5_4_3_2_1",
+          "effects": {
+            "relationship.alex": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I just wanted to sit without explaining.",
+          "next": "quiet_again",
+          "effects": {
+            "relationship.alex": 3
+          }
+        }
+      ]
+    },
+    "mixed": {
+      "speaker": "Alex",
+      "text": "Mixed counts. You don't have to sort it into a neat story for me.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.alex": 4
+      }
+    },
+    "share_practice": {
+      "speaker": "Alex",
+      "text": "I'm glad you have something to reach for. Skills don't have to work every time to still be worth keeping.",
+      "is_end": true,
+      "effects": {
+        "resilience": 3,
+        "relationship.alex": 4
+      }
+    },
+    "quiet_again": {
+      "speaker": "Alex",
+      "text": "Then we'll sit. Company can be quiet and still be company.",
+      "is_end": true,
+      "effects": {
+        "mood": 4,
+        "relationship.alex": 5
+      }
+    }
+  },
+  "mira_anxiety": {
+    "start": {
+      "speaker": "Mira",
+      "text": "Oh—hello. I was watching the light move through the leaves. If your thoughts feel loud, this bench has room. No need to explain first.",
+      "effects": {
+        "set_flag": "met_mira",
+        "start_quest": "garden_presence"
+      },
+      "choices": [
+        {
+          "text": "My mind is racing. Can I sit?",
+          "next": "sit",
+          "effects": {
+            "relationship.mira": 5,
+            "advance_quest": "garden_presence"
+          }
+        },
+        {
+          "text": "What are you noticing out here?",
+          "next": "notice",
+          "effects": {
+            "relationship.mira": 4,
+            "awareness": 3,
+            "advance_quest": "garden_presence"
+          }
+        },
+        {
+          "text": "I should keep moving.",
+          "next": "leave",
+          "effects": {
+            "relationship.mira": 1
+          }
+        }
+      ]
+    },
+    "sit": {
+      "speaker": "Mira",
+      "text": "Sit. Anxiety often wants a future problem solved right now. We can come back to the garden instead. Want to name a few things you can sense, or just breathe with the breeze?",
+      "choices": [
+        {
+          "text": "Let's name what I can sense.",
+          "next": "ground",
+          "effects": {
+            "mood": 4,
+            "add_technique": "grounding_5_4_3_2_1",
+            "relationship.mira": 5
+          }
+        },
+        {
+          "text": "Breathing with the breeze sounds better.",
+          "next": "breeze",
+          "effects": {
+            "mood": 4,
+            "add_technique": "paced_breathing",
+            "relationship.mira": 4
+          }
+        },
+        {
+          "text": "I don't want a technique. I just want company.",
+          "next": "company",
+          "effects": {
+            "relationship.mira": 6,
+            "mood": 3
+          }
+        }
+      ]
+    },
+    "notice": {
+      "speaker": "Mira",
+      "text": "The rosemary is sharper after the sun hits it. A sparrow keeps starting and stopping. Small things can be anchors when the mind runs ahead.",
+      "choices": [
+        {
+          "text": "Could we try that together?",
+          "next": "ground",
+          "effects": {
+            "relationship.mira": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "Thank you. That helps me slow down.",
+          "next": "close_warm",
+          "effects": {
+            "mood": 4,
+            "relationship.mira": 4
+          }
+        }
+      ]
+    },
+    "ground": {
+      "speaker": "Mira",
+      "text": "Five things you can see... four you can touch... three you can hear. Go at your own pace. Missing one is fine.",
+      "effects": {
+        "mood": 5,
+        "awareness": 4,
+        "advance_quest": "garden_presence"
+      },
+      "choices": [
+        {
+          "text": "The racing eased a little.",
+          "next": "close_warm",
+          "effects": {
+            "resilience": 3,
+            "relationship.mira": 4
+          }
+        },
+        {
+          "text": "It's still loud, but I stayed.",
+          "next": "still_loud",
+          "effects": {
+            "awareness": 3,
+            "relationship.mira": 5
+          }
+        }
+      ]
+    },
+    "breeze": {
+      "speaker": "Mira",
+      "text": "In as the leaves lift... out as they settle. If counting feels like another task, just follow the air.",
+      "effects": {
+        "mood": 5,
+        "advance_quest": "garden_presence"
+      },
+      "is_end": true
+    },
+    "company": {
+      "speaker": "Mira",
+      "text": "Then company it is. You don't have to earn the bench by feeling calmer.",
+      "effects": {
+        "mood": 4,
+        "relationship.mira": 5,
+        "advance_quest": "garden_presence"
+      },
+      "is_end": true
+    },
+    "still_loud": {
+      "speaker": "Mira",
+      "text": "Staying while it's loud is already something. Calm is welcome, and not required.",
+      "effects": {
+        "relationship.mira": 4,
+        "resilience": 3
+      },
+      "is_end": true
+    },
+    "close_warm": {
+      "speaker": "Mira",
+      "text": "Come back whenever the garden feels useful. I'll be here with the rosemary.",
+      "effects": {
+        "relationship.mira": 3
+      },
+      "is_end": true
+    },
+    "leave": {
+      "speaker": "Mira",
+      "text": "Of course. The path will still be here later.",
+      "is_end": true
+    }
+  },
+  "mira_later": {
+    "start": {
+      "speaker": "Mira",
+      "text": "You found the bench again. Last time the garden held a little of the noise. What would help today—practice, noticing, or quiet?",
+      "choices": [
+        {
+          "text": "A short grounding practice.",
+          "next": "practice",
+          "effects": {
+            "relationship.mira": 4,
+            "add_technique": "grounding_5_4_3_2_1"
+          }
+        },
+        {
+          "text": "Just tell me what you notice.",
+          "next": "notice",
+          "effects": {
+            "relationship.mira": 3,
+            "awareness": 2
+          }
+        },
+        {
+          "text": "Quiet, please.",
+          "next": "quiet",
+          "effects": {
+            "relationship.mira": 4
+          }
+        }
+      ]
+    },
+    "practice": {
+      "speaker": "Mira",
+      "text": "We'll keep it small. One sense at a time. You can stop whenever you want.",
+      "is_end": true,
+      "effects": {
+        "mood": 4,
+        "relationship.mira": 3
+      }
+    },
+    "notice": {
+      "speaker": "Mira",
+      "text": "The soil is cooler in the shade. That's all. Small facts can be enough for a minute.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "awareness": 3
+      }
+    },
+    "quiet": {
+      "speaker": "Mira",
+      "text": "Quiet, then. I'll water the far bed and leave you the near one.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.mira": 4
+      }
+    }
+  },
+  "rowan_boundaries": {
+    "start": {
+      "speaker": "Rowan",
+      "text": "Kettle's on. Before anyone asks you for a favor, you get to decide. What do you actually have room for today?",
+      "effects": {
+        "set_flag": "met_rowan",
+        "start_quest": "clear_no"
+      },
+      "choices": [
+        {
+          "text": "I usually say yes even when I'm empty.",
+          "next": "yes_habit",
+          "effects": {
+            "relationship.rowan": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I can help a little, then I need to stop.",
+          "next": "limited_yes",
+          "effects": {
+            "relationship.rowan": 6,
+            "resilience": 3,
+            "advance_quest": "clear_no"
+          }
+        },
+        {
+          "text": "Not today. I need the mug and the quiet.",
+          "next": "clear_no",
+          "effects": {
+            "relationship.rowan": 5,
+            "advance_quest": "clear_no"
+          }
+        }
+      ]
+    },
+    "yes_habit": {
+      "speaker": "Rowan",
+      "text": "That's common, and it costs energy. A boundary can be small: 'I can do ten minutes,' or 'Not today.' Want to try a sentence out loud?",
+      "choices": [
+        {
+          "text": "I can do ten minutes, then I need to rest.",
+          "next": "practiced",
+          "effects": {
+            "relationship.rowan": 6,
+            "advance_quest": "clear_no",
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I'm not ready to say it yet.",
+          "next": "not_ready",
+          "effects": {
+            "relationship.rowan": 4
+          }
+        }
+      ]
+    },
+    "limited_yes": {
+      "speaker": "Rowan",
+      "text": "That's a complete answer. Help with a limit is still help. I'll hold you to the stopping part, kindly.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.rowan": 4
+      }
+    },
+    "clear_no": {
+      "speaker": "Rowan",
+      "text": "Good. No is a full sentence here. Take the mug. You don't owe a longer explanation.",
+      "is_end": true,
+      "effects": {
+        "mood": 4,
+        "resilience": 3,
+        "relationship.rowan": 5
+      }
+    },
+    "practiced": {
+      "speaker": "Rowan",
+      "text": "Heard. Ten minutes, then rest. I'll remember the second half too.",
+      "is_end": true,
+      "effects": {
+        "relationship.rowan": 5,
+        "resilience": 3
+      }
+    },
+    "not_ready": {
+      "speaker": "Rowan",
+      "text": "That's allowed. Noticing the habit is already a start. The sentence can wait until you want it.",
+      "is_end": true,
+      "effects": {
+        "relationship.rowan": 4,
+        "awareness": 2
+      }
+    }
+  },
+  "rowan_later": {
+    "start": {
+      "speaker": "Rowan",
+      "text": "Back again. Did the last limit hold, or did it wobble? Both are useful information.",
+      "choices": [
+        {
+          "text": "It held, mostly.",
+          "next": "held",
+          "effects": {
+            "relationship.rowan": 4,
+            "resilience": 2
+          }
+        },
+        {
+          "text": "It wobbled. I said yes too fast.",
+          "next": "wobbled",
+          "effects": {
+            "relationship.rowan": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I need a quieter visit today.",
+          "next": "quiet",
+          "effects": {
+            "relationship.rowan": 3
+          }
+        }
+      ]
+    },
+    "held": {
+      "speaker": "Rowan",
+      "text": "Mostly is enough to build on. You can keep the boundary without making it perfect.",
+      "is_end": true,
+      "effects": {
+        "mood": 3
+      }
+    },
+    "wobbled": {
+      "speaker": "Rowan",
+      "text": "Wobbling doesn't erase the practice. Next time you can pause before answering. That's the whole skill.",
+      "is_end": true,
+      "effects": {
+        "relationship.rowan": 3,
+        "awareness": 2
+      }
+    },
+    "quiet": {
+      "speaker": "Rowan",
+      "text": "Then quiet. I'll wash mugs. You don't have to perform a lesson.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.rowan": 3
+      }
+    }
+  },
+  "soren_self_compassion": {
+    "start": {
+      "speaker": "Soren",
+      "text": "The view is ordinary today, which I like. If you've been hard on yourself, we can try a kinder sentence. Only if you want.",
+      "effects": {
+        "set_flag": "met_soren",
+        "start_quest": "kinder_voice"
+      },
+      "choices": [
+        {
+          "text": "I've been calling myself lazy for needing rest.",
+          "next": "harsh",
+          "effects": {
+            "relationship.soren": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "Kindness feels fake when I'm struggling.",
+          "next": "fake",
+          "effects": {
+            "relationship.soren": 5
+          }
+        },
+        {
+          "text": "I'd rather look at the rooftops for a while.",
+          "next": "view",
+          "effects": {
+            "relationship.soren": 3,
+            "mood": 2
+          }
+        }
+      ]
+    },
+    "harsh": {
+      "speaker": "Soren",
+      "text": "Needing rest is information, not a character flaw. If a friend said they were tired, would you call them lazy?",
+      "choices": [
+        {
+          "text": "No. I'd tell them to sit down.",
+          "next": "friend",
+          "effects": {
+            "relationship.soren": 5,
+            "awareness": 4
+          }
+        },
+        {
+          "text": "I'd still judge myself more harshly than a friend.",
+          "next": "double_standard",
+          "effects": {
+            "relationship.soren": 5,
+            "awareness": 3
+          }
+        }
+      ]
+    },
+    "fake": {
+      "speaker": "Soren",
+      "text": "It can feel fake at first. Self-compassion doesn't require believing you're wonderful. It can be as small as 'this is hard, and I can be gentle.'",
+      "choices": [
+        {
+          "text": "I can try that smaller sentence.",
+          "next": "small_sentence",
+          "effects": {
+            "add_technique": "self_compassion",
+            "mood": 4,
+            "advance_quest": "kinder_voice",
+            "relationship.soren": 5
+          }
+        },
+        {
+          "text": "Not today. The fake feeling is too loud.",
+          "next": "not_today",
+          "effects": {
+            "relationship.soren": 4
+          }
+        }
+      ]
+    },
+    "friend": {
+      "speaker": "Soren",
+      "text": "Then try offering yourself the same chair. 'This is a hard moment. May I be kind.' You don't have to feel it fully.",
+      "effects": {
+        "add_technique": "self_compassion",
+        "mood": 5,
+        "advance_quest": "kinder_voice"
+      },
+      "is_end": true
+    },
+    "double_standard": {
+      "speaker": "Soren",
+      "text": "Many people do. Noticing the double standard is already a softer move. You can practice the friend-voice even if it feels awkward.",
+      "effects": {
+        "awareness": 3,
+        "relationship.soren": 4
+      },
+      "choices": [
+        {
+          "text": "I'll try the friend-voice once.",
+          "next": "small_sentence",
+          "effects": {
+            "add_technique": "self_compassion",
+            "advance_quest": "kinder_voice",
+            "mood": 3
+          }
+        },
+        {
+          "text": "I'll just sit with that noticing.",
+          "next": "view",
+          "effects": {
+            "relationship.soren": 3
+          }
+        }
+      ]
+    },
+    "small_sentence": {
+      "speaker": "Soren",
+      "text": "That's enough. Kindness can be clumsy and still count.",
+      "is_end": true,
+      "effects": {
+        "resilience": 3,
+        "relationship.soren": 4
+      }
+    },
+    "not_today": {
+      "speaker": "Soren",
+      "text": "Then we won't force it. You still get the overlook, and no lecture.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "relationship.soren": 3
+      }
+    },
+    "view": {
+      "speaker": "Soren",
+      "text": "Rooftops, then. Sometimes the kindest thing is not adding another demand.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.soren": 3
+      }
+    }
+  },
+  "soren_later": {
+    "start": {
+      "speaker": "Soren",
+      "text": "You came back to the hill. Did the kinder sentence show up at all, even once?",
+      "choices": [
+        {
+          "text": "Once, and it felt awkward.",
+          "next": "awkward",
+          "effects": {
+            "relationship.soren": 4,
+            "awareness": 2
+          }
+        },
+        {
+          "text": "The critic was louder.",
+          "next": "critic",
+          "effects": {
+            "relationship.soren": 4
+          }
+        },
+        {
+          "text": "I used the self-compassion break.",
+          "next": "used",
+          "condition": "has_technique self_compassion",
+          "effects": {
+            "relationship.soren": 5,
+            "mood": 3
+          }
+        }
+      ]
+    },
+    "awkward": {
+      "speaker": "Soren",
+      "text": "Awkward is allowed. New kindness often sounds borrowed until it doesn't.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.soren": 3
+      }
+    },
+    "critic": {
+      "speaker": "Soren",
+      "text": "Then the critic gets a nod, not the steering wheel. You can say, 'I hear you,' and still choose a gentler next step.",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "resilience": 2
+      }
+    },
+    "used": {
+      "speaker": "Soren",
+      "text": "Good. Repeating a small kindness is how it becomes familiar. No gold star required.",
+      "is_end": true,
+      "effects": {
+        "relationship.soren": 4,
+        "resilience": 2
+      }
+    }
+  },
+  "jun_inner_critic": {
+    "start": {
+      "speaker": "Jun",
+      "text": "There's a spare chair. If a harsh inner voice has been narrating your day, we can write its sentence down and look at it like a note, not a verdict.",
+      "effects": {
+        "set_flag": "met_jun",
+        "start_quest": "meet_the_critic"
+      },
+      "choices": [
+        {
+          "text": "It keeps saying I mess everything up.",
+          "next": "mess_up",
+          "effects": {
+            "relationship.jun": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I'd rather not give it more airtime.",
+          "next": "less_airtime",
+          "effects": {
+            "relationship.jun": 4
+          }
+        },
+        {
+          "text": "Can we just read for a bit?",
+          "next": "read",
+          "effects": {
+            "relationship.jun": 3,
+            "mood": 2
+          }
+        }
+      ]
+    },
+    "mess_up": {
+      "speaker": "Jun",
+      "text": "That's a heavy sentence. We can ask: is it always true, sometimes true, or a scared habit of mind? You don't have to win an argument with it.",
+      "choices": [
+        {
+          "text": "Let's look at evidence for and against it.",
+          "next": "record",
+          "effects": {
+            "add_technique": "thought_record",
+            "awareness": 4,
+            "advance_quest": "meet_the_critic",
+            "relationship.jun": 5
+          }
+        },
+        {
+          "text": "I'd rather set the thought on a leaf and let it pass.",
+          "next": "leaf",
+          "effects": {
+            "add_technique": "leaves_on_a_stream",
+            "advance_quest": "meet_the_critic",
+            "relationship.jun": 4
+          }
+        },
+        {
+          "text": "I can name it, but I can't examine it yet.",
+          "next": "name_only",
+          "effects": {
+            "add_technique": "name_the_feeling",
+            "relationship.jun": 4,
+            "awareness": 2
+          }
+        }
+      ]
+    },
+    "less_airtime": {
+      "speaker": "Jun",
+      "text": "Fair. You can notice 'the critic is talking' without opening the whole case file. Distance is a skill too.",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "relationship.jun": 3
+      }
+    },
+    "record": {
+      "speaker": "Jun",
+      "text": "Write the thought. Then one piece of evidence that supports it, and one that doesn't. Balanced is enough. Perfect is not required.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "awareness": 4,
+        "relationship.jun": 3
+      }
+    },
+    "leaf": {
+      "speaker": "Jun",
+      "text": "Place the sentence on a leaf. Watch it move. You can return to the river of thoughts without grabbing every one.",
+      "is_end": true,
+      "effects": {
+        "mood": 4,
+        "relationship.jun": 3
+      }
+    },
+    "name_only": {
+      "speaker": "Jun",
+      "text": "Naming is plenty for today. 'The critic is here' is different from 'the critic is right.'",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "relationship.jun": 3
+      }
+    },
+    "read": {
+      "speaker": "Jun",
+      "text": "Reading is a fine use of the library. The critic can wait on the shelf.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.jun": 2
+      }
+    }
+  },
+  "jun_later": {
+    "start": {
+      "speaker": "Jun",
+      "text": "The spare chair is still yours. Did the harsh sentence visit again, or has it been quieter?",
+      "choices": [
+        {
+          "text": "It visited. I wrote it down.",
+          "next": "wrote",
+          "effects": {
+            "relationship.jun": 4,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I tried to let it pass.",
+          "next": "passed",
+          "effects": {
+            "relationship.jun": 4
+          }
+        },
+        {
+          "text": "I mostly avoided the topic.",
+          "next": "avoided",
+          "effects": {
+            "relationship.jun": 3
+          }
+        }
+      ]
+    },
+    "wrote": {
+      "speaker": "Jun",
+      "text": "Writing it down turns a fog into a sentence. Sentences can be questioned. Fog is harder to hold.",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "relationship.jun": 3
+      }
+    },
+    "passed": {
+      "speaker": "Jun",
+      "text": "Letting it pass doesn't mean it never returns. It means you practiced not chasing it.",
+      "is_end": true,
+      "effects": {
+        "resilience": 2,
+        "mood": 2
+      }
+    },
+    "avoided": {
+      "speaker": "Jun",
+      "text": "Avoiding can be rest, or it can be fear. You get to decide which it was. No penalty either way.",
+      "is_end": true,
+      "effects": {
+        "relationship.jun": 3,
+        "awareness": 2
+      }
+    }
+  },
+  "elena_grief": {
+    "start": {
+      "speaker": "Elena",
+      "text": "The river keeps moving whether we watch it or not. If you're carrying a loss—of a person, a place, a future, or a version of yourself—you can say as much or as little as you want.",
+      "effects": {
+        "set_flag": "met_elena",
+        "start_quest": "remembering_well"
+      },
+      "choices": [
+        {
+          "text": "I miss someone, and people keep trying to fix it.",
+          "next": "miss",
+          "effects": {
+            "relationship.elena": 6,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I'm grieving a change I didn't choose.",
+          "next": "change",
+          "effects": {
+            "relationship.elena": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I don't want to talk. Can we just walk?",
+          "next": "walk",
+          "effects": {
+            "relationship.elena": 4,
+            "mood": 2
+          }
+        }
+      ]
+    },
+    "miss": {
+      "speaker": "Elena",
+      "text": "Missing someone is not a problem to solve on a schedule. Remembering can hurt and still be a form of love. What do you want remembered today?",
+      "choices": [
+        {
+          "text": "A small ordinary moment.",
+          "next": "ordinary",
+          "effects": {
+            "advance_quest": "remembering_well",
+            "relationship.elena": 5,
+            "mood": 2
+          }
+        },
+        {
+          "text": "I can't name it yet. The ache is enough.",
+          "next": "ache",
+          "effects": {
+            "advance_quest": "remembering_well",
+            "relationship.elena": 5
+          }
+        }
+      ]
+    },
+    "change": {
+      "speaker": "Elena",
+      "text": "Unchosen change can be grief even when other people call it progress. You're allowed to miss what ended.",
+      "choices": [
+        {
+          "text": "Thank you for not rushing me.",
+          "next": "unrushed",
+          "effects": {
+            "advance_quest": "remembering_well",
+            "relationship.elena": 5,
+            "mood": 3
+          }
+        },
+        {
+          "text": "I feel guilty for still missing it.",
+          "next": "guilt",
+          "effects": {
+            "relationship.elena": 5,
+            "awareness": 3
+          }
+        }
+      ]
+    },
+    "walk": {
+      "speaker": "Elena",
+      "text": "We'll walk. Stones, water, footsteps. Grief can have company without a speech.",
+      "effects": {
+        "advance_quest": "remembering_well",
+        "mood": 3,
+        "relationship.elena": 4
+      },
+      "is_end": true
+    },
+    "ordinary": {
+      "speaker": "Elena",
+      "text": "Ordinary moments are often the ones that stay. You can keep that memory without turning it into a lesson.",
+      "is_end": true,
+      "effects": {
+        "relationship.elena": 4,
+        "awareness": 3
+      }
+    },
+    "ache": {
+      "speaker": "Elena",
+      "text": "Then the ache can sit here too. Naming can come later, or not. Both are allowed.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "relationship.elena": 4
+      }
+    },
+    "unrushed": {
+      "speaker": "Elena",
+      "text": "No rush. The river isn't asking you to arrive anywhere by a certain hour.",
+      "is_end": true,
+      "effects": {
+        "resilience": 3,
+        "relationship.elena": 3
+      }
+    },
+    "guilt": {
+      "speaker": "Elena",
+      "text": "Guilt often shows up beside grief. Missing what ended doesn't mean you refuse what remains. Both can be true.",
+      "effects": {
+        "advance_quest": "remembering_well",
+        "awareness": 3
+      },
+      "is_end": true
+    }
+  },
+  "elena_later": {
+    "start": {
+      "speaker": "Elena",
+      "text": "The path remembers footsteps. How has the missing been, since last time?",
+      "choices": [
+        {
+          "text": "Some days softer, some days sudden.",
+          "next": "waves",
+          "effects": {
+            "relationship.elena": 4,
+            "awareness": 2
+          }
+        },
+        {
+          "text": "I remembered something and it helped.",
+          "next": "helped",
+          "effects": {
+            "relationship.elena": 4,
+            "mood": 3
+          }
+        },
+        {
+          "text": "I still don't want words.",
+          "next": "wordless",
+          "effects": {
+            "relationship.elena": 4
+          }
+        }
+      ]
+    },
+    "waves": {
+      "speaker": "Elena",
+      "text": "Grief often comes in waves. A softer day doesn't cancel a sudden one. You don't have to be consistent to be healing in your own way.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "relationship.elena": 3
+      }
+    },
+    "helped": {
+      "speaker": "Elena",
+      "text": "I'm glad a memory could be company. Keep the ones that feel warm. You can set down the ones that only cut.",
+      "is_end": true,
+      "effects": {
+        "relationship.elena": 3,
+        "resilience": 2
+      }
+    },
+    "wordless": {
+      "speaker": "Elena",
+      "text": "Then no words. We'll watch the water until you're ready to go.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.elena": 4
+      }
+    }
+  },
+  "kai_pacing": {
+    "start": {
+      "speaker": "Kai",
+      "text": "I'm sanding this box slowly on purpose. Fast isn't always finished. How's your energy—enough to push, or time to set the tool down?",
+      "effects": {
+        "set_flag": "met_kai",
+        "start_quest": "rest_without_guilt"
+      },
+      "choices": [
+        {
+          "text": "I keep pushing until I crash.",
+          "next": "crash",
+          "effects": {
+            "relationship.kai": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I feel guilty when I stop.",
+          "next": "guilt",
+          "effects": {
+            "relationship.kai": 5
+          }
+        },
+        {
+          "text": "I could use a slower hour.",
+          "next": "slower",
+          "effects": {
+            "relationship.kai": 4,
+            "advance_quest": "rest_without_guilt",
+            "energy": 4
+          }
+        }
+      ]
+    },
+    "crash": {
+      "speaker": "Kai",
+      "text": "Crashing is a signal, not a moral failing. Pacing means stopping while you still have a little left. Want a simple rule: work, then tea, then decide again?",
+      "choices": [
+        {
+          "text": "Yes. Work, tea, decide again.",
+          "next": "rule",
+          "effects": {
+            "advance_quest": "rest_without_guilt",
+            "relationship.kai": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I don't trust myself to start again if I stop.",
+          "next": "trust",
+          "effects": {
+            "relationship.kai": 4
+          }
+        }
+      ]
+    },
+    "guilt": {
+      "speaker": "Kai",
+      "text": "Guilt likes to pretend rest is theft. Rest is maintenance. The box still gets finished if I put the sandpaper down.",
+      "choices": [
+        {
+          "text": "I'll try putting the tool down.",
+          "next": "rule",
+          "effects": {
+            "advance_quest": "rest_without_guilt",
+            "mood": 3,
+            "relationship.kai": 4
+          }
+        },
+        {
+          "text": "I hear you, but the guilt is loud.",
+          "next": "loud_guilt",
+          "effects": {
+            "relationship.kai": 4,
+            "awareness": 2
+          }
+        }
+      ]
+    },
+    "slower": {
+      "speaker": "Kai",
+      "text": "Then slower. Sit. The work will still be here, and so will you.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "energy": 6,
+        "relationship.kai": 3
+      }
+    },
+    "rule": {
+      "speaker": "Kai",
+      "text": "Good. Small cycles. You can rest without writing a defense.",
+      "is_end": true,
+      "effects": {
+        "resilience": 3,
+        "energy": 5,
+        "relationship.kai": 3
+      }
+    },
+    "trust": {
+      "speaker": "Kai",
+      "text": "That's a real fear. Try a short stop first—five minutes, not a whole afternoon. Evidence can be small.",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "relationship.kai": 3
+      }
+    },
+    "loud_guilt": {
+      "speaker": "Kai",
+      "text": "Let it be loud. You can still sit down while it talks. Feelings don't have to sign the permission slip.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "relationship.kai": 4
+      }
+    }
+  },
+  "kai_later": {
+    "start": {
+      "speaker": "Kai",
+      "text": "Box is further along because I kept stopping. How did pacing go for you?",
+      "choices": [
+        {
+          "text": "I rested before I crashed.",
+          "next": "rested",
+          "effects": {
+            "relationship.kai": 4,
+            "resilience": 2
+          }
+        },
+        {
+          "text": "I crashed anyway.",
+          "next": "crashed",
+          "effects": {
+            "relationship.kai": 4
+          }
+        },
+        {
+          "text": "Can I just sit and watch you work?",
+          "next": "watch",
+          "effects": {
+            "relationship.kai": 3,
+            "energy": 3
+          }
+        }
+      ]
+    },
+    "rested": {
+      "speaker": "Kai",
+      "text": "That's the craft. Stopping early is how you stay in the work.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.kai": 3
+      }
+    },
+    "crashed": {
+      "speaker": "Kai",
+      "text": "Then today can be recovery, not a verdict. Next cycle can be shorter. That's all.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "energy": 4,
+        "relationship.kai": 3
+      }
+    },
+    "watch": {
+      "speaker": "Kai",
+      "text": "Watch, then. Quiet company counts as a slower hour.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.kai": 3
+      }
+    }
+  },
+  "jordan_boundaries": {
+    "start": {
+      "speaker": "Jordan",
+      "text": "Hey. I noticed you've been saying yes to a lot of things lately, even when you look exhausted. Want to talk about that?",
+      "choices": [
+        {
+          "text": "Yeah... I struggle with saying no.",
+          "next": "struggle",
+          "effects": {
+            "relationship.jordan": 6,
+            "awareness": 4
+          }
+        },
+        {
+          "text": "I'm fine. I can handle it.",
+          "next": "pushback",
+          "effects": {
+            "relationship.jordan": -3
+          }
+        }
+      ],
+      "effects": {
+        "set_flag": "met_jordan",
+        "start_quest": "enough_for_today"
+      }
+    },
+    "struggle": {
+      "speaker": "Jordan",
+      "text": "Saying no doesn't make you unkind. It makes you human. What's one small boundary you could try this week?",
+      "choices": [
+        {
+          "text": "Maybe declining one extra task.",
+          "next": "small_boundary",
+          "effects": {
+            "mood": 5,
+            "resilience": 6,
+            "relationship.jordan": 8
+          }
+        },
+        {
+          "text": "I don't know where to start.",
+          "next": "guidance",
+          "effects": {
+            "relationship.jordan": 5
+          }
+        }
+      ]
+    },
+    "small_boundary": {
+      "speaker": "Jordan",
+      "text": "That's a solid start. Boundaries protect your energy. You deserve rest too.",
+      "is_end": true,
+      "effects": {
+        "mood": 7,
+        "resilience": 5,
+        "advance_quest": "enough_for_today"
+      }
+    },
+    "guidance": {
+      "speaker": "Jordan",
+      "text": "Start small. Practice saying 'I need to think about that' instead of an immediate yes. It creates space.",
+      "is_end": true,
+      "effects": {
+        "awareness": 8,
+        "relationship.jordan": 7
+      }
+    },
+    "pushback": {
+      "speaker": "Jordan",
+      "text": "Alright. Just remember — taking care of yourself isn't selfish. The offer stands if you change your mind.",
+      "is_end": true
+    }
+  },
+  "jordan_later": {
+    "start": {
+      "speaker": "Jordan",
+      "text": "Back again. Straight question: did you overextend this time, or did you catch it earlier?",
+      "choices": [
+        {
+          "text": "I caught it earlier.",
+          "next": "caught",
+          "effects": {
+            "relationship.jordan": 4,
+            "resilience": 2
+          }
+        },
+        {
+          "text": "I overextended again.",
+          "next": "again",
+          "effects": {
+            "relationship.jordan": 5,
+            "awareness": 3
+          }
+        },
+        {
+          "text": "I need a shorter conversation today.",
+          "next": "shorter",
+          "effects": {
+            "relationship.jordan": 3
+          }
+        }
+      ]
+    },
+    "caught": {
+      "speaker": "Jordan",
+      "text": "Good. Catching it earlier is the skill. You don't have to wait until you're empty to count it.",
+      "is_end": true,
+      "effects": {
+        "mood": 3,
+        "relationship.jordan": 3
+      }
+    },
+    "again": {
+      "speaker": "Jordan",
+      "text": "Then we don't turn it into a character flaw. We look at the moment the yes got automatic, and we practice the pause again.",
+      "is_end": true,
+      "effects": {
+        "awareness": 3,
+        "relationship.jordan": 3
+      }
+    },
+    "shorter": {
+      "speaker": "Jordan",
+      "text": "Shorter is a boundary. I'll take it. Rest if you need to.",
+      "is_end": true,
+      "effects": {
+        "mood": 2,
+        "relationship.jordan": 4
+      }
+    }
+  }
+}
