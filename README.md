@@ -38,6 +38,8 @@ This repo is ready as a static site. Do not add a framework preset.
 
 Vercel should serve `index.html`, `css/`, `js/`, and `data/` as static files.
 
+`index.html` loads Vercel Speed Insights from `/_vercel/speed-insights/script.js`. That route is provided by the Vercel deployment. Local serving does not include it. The Next.js `<SpeedInsights />` component is not used, because this site is static HTML.
+
 ## Unity version
 
 A Unity 7.0 beta project is in `unity/`. It is pinned to **7000.0.0b2**. Open that folder in Unity Hub on your computer. See `unity/README.md` for the exact steps. The Unity Editor was not run while those files were prepared, and the scene was not played here.

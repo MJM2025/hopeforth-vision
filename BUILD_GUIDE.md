@@ -413,6 +413,8 @@ This is a static site. Vercel does not need to install packages or run a build.
 
 `vercel.json` only turns on clean URLs. `index.html` is the entry page.
 
+Speed Insights is the HTML snippet in `index.html`, not the Next.js component. After deploy, Vercel serves `/_vercel/speed-insights/script.js` and collects visits at `/_vercel/speed-insights/vitals`. Leave the install and build commands empty.
+
 Do not set the root directory to `cli/`. That folder is the terminal game, not the website.
 
 This guide does not deploy the site. After the pull request is merged, connect the GitHub repo in Vercel and use the settings above.
