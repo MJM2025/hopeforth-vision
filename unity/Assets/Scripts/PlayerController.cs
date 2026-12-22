@@ -99,7 +99,7 @@ public class PlayerController : MonoBehaviour
     void FindNearbyNpc()
     {
         nearbyNpc = null;
-        NpcInteractable[] npcs = FindObjectsOfType<NpcInteractable>();
+        NpcInteractable[] npcs = FindObjectsByType<NpcInteractable>();
         float best = 2.4f;
         for (int i = 0; i < npcs.Length; i++)
         {

@@ -1,6 +1,6 @@
 # Cinemachine-style camera notes
 
-Cinemachine cannot be imported in the environment that prepared this project, because the Unity Editor cannot be licensed there. The Safe Haven scene therefore uses `FollowCamera`, a built-in third-person orbit camera.
+Cinemachine cannot be imported in the environment that prepared this project, because the Unity Editor cannot be licensed there. The Safe Haven scene therefore uses `FollowCamera`, a third-person orbit camera.
 
 Current setup:
 
@@ -15,7 +15,7 @@ Current setup:
 Do this only after the project opens in Unity on your machine.
 
 1. Open **Window → Package Manager**.
-2. Install **Cinemachine** 2.x for Unity 2022.3 (for example 2.9.7 or the 2.10 release Package Manager offers).
+2. Install **Cinemachine** from Package Manager. Unity 7 offers the Cinemachine package that matches this editor.
 3. Keep the existing Main Camera. Add a **Cinemachine Brain** to it.
 4. Create **Cinemachine → Virtual Camera**.
 5. Set Follow and Look At to the Player.
