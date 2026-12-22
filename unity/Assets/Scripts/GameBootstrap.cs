@@ -189,9 +189,10 @@ public class GameBootstrap : MonoBehaviour
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.localScale = new Vector3(3f, 1f, 3f);
+            HopeforthUrpMaterials.Apply(ground.GetComponent<Renderer>());
         }
 
-        PlayerController player = FindObjectOfType<PlayerController>();
+        PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player == null)
         {
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -209,9 +210,10 @@ public class GameBootstrap : MonoBehaviour
             controller.radius = 0.5f;
             controller.center = Vector3.zero;
             player = body.AddComponent<PlayerController>();
+            HopeforthUrpMaterials.Apply(body.GetComponent<Renderer>());
         }
 
-        NpcInteractable npc = FindObjectOfType<NpcInteractable>();
+        NpcInteractable npc = FindAnyObjectByType<NpcInteractable>();
         if (npc == null)
         {
             GameObject alex = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -220,6 +222,7 @@ public class GameBootstrap : MonoBehaviour
             npc = alex.AddComponent<NpcInteractable>();
             npc.characterId = "alex";
             npc.displayName = "Alex";
+            HopeforthUrpMaterials.Apply(alex.GetComponent<Renderer>());
         }
 
         Camera camera = Camera.main;
@@ -240,12 +243,15 @@ public class GameBootstrap : MonoBehaviour
         follow.target = player.transform;
         player.followCamera = follow;
 
-        if (FindObjectOfType<Light>() == null)
+        if (FindAnyObjectByType<Light>() == null)
         {
             GameObject lightObject = new GameObject("Directional Light");
             Light light = lightObject.AddComponent<Light>();
             light.type = LightType.Directional;
+            light.intensity = 3.14f;
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
         }
+
+        HopeforthUrpMaterials.ApplyToScene();
     }
 }

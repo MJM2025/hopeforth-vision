@@ -32,10 +32,6 @@ public class GameUI : MonoBehaviour
     void Awake()
     {
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (font == null)
-        {
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
 
         EnsureEventSystem();
         BuildCanvas();
@@ -337,7 +333,7 @@ public class GameUI : MonoBehaviour
 
     static void EnsureEventSystem()
     {
-        if (FindObjectOfType<EventSystem>() != null)
+        if (FindAnyObjectByType<EventSystem>() != null)
         {
             return;
         }

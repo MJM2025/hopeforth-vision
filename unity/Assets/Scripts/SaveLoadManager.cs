@@ -88,7 +88,7 @@ public class SaveLoadManager : MonoBehaviour
             questStep = stats.questStep
         };
 
-        PlayerController player = FindObjectOfType<PlayerController>();
+        PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player != null)
         {
             Vector3 position = player.transform.position;
@@ -126,7 +126,7 @@ public class SaveLoadManager : MonoBehaviour
                 StatsManager.Instance.ApplySave(data);
             }
 
-            PlayerController player = FindObjectOfType<PlayerController>();
+            PlayerController player = FindAnyObjectByType<PlayerController>();
             if (player != null)
             {
                 player.Teleport(new Vector3(data.playerX, data.playerY, data.playerZ), data.playerYaw);

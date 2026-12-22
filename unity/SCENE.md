@@ -7,7 +7,7 @@ If you are in crisis, contact local emergency services or **988** in the United 
 
 ## Layout
 
-A quiet indoor Safe Haven built from Unity primitives and the default material.
+A quiet indoor Safe Haven built from Unity primitives and the URP Lit material in `Assets/Materials/SafeHavenLit.mat`.
 
 | Object | Primitive | Role |
 | --- | --- | --- |
