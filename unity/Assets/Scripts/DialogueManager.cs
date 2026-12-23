@@ -118,10 +118,10 @@ public class DialogueManager : MonoBehaviour
             StatsManager.Instance.NoteTalk(characterId);
         }
 
-        return Start(dialogueId);
+        return StartDialogue(dialogueId);
     }
 
-    public bool Start(string dialogueId)
+    public bool StartDialogue(string dialogueId)
     {
         TreeData tree = FindTree(dialogueId);
         if (tree == null)
