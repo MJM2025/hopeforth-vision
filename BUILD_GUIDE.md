@@ -25,7 +25,7 @@ The live site is a **static browser game**:
 
 The same story content also runs as a Python terminal game in `cli/`.
 
-The browser game needs **no compile step**, **no npm install**, and **no database**.
+The browser game needs **no compile step**. Online accounts need Node, the `pg` package, and a database on the live site.
 
 ---
 
@@ -110,10 +110,11 @@ Do **not** open `index.html` as a `file://` URL. The game loads `data/*.json` wi
 From the repository root:
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm start
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173).
+Open [http://127.0.0.1:4174](http://127.0.0.1:4174).
 
 Optional equivalent:
 
@@ -121,7 +122,7 @@ Optional equivalent:
 npm start
 ```
 
-`package.json` has no dependencies. `npm start` only runs the Python static server.
+`npm start` runs `server.mjs`, which serves the game and `/api` account routes. Local accounts use `.data/hopeforth.sqlite`.
 
 Stop the server with `Ctrl+C`.
 
@@ -293,7 +294,7 @@ Mood changes from techniques, rest, `hard moment`, dialogue, and quest rewards a
 
 ## 13. Browser saves
 
-Saves stay on the current browser and device. A save login is local to this browser as well. It uses a password hash in `localStorage` and a session in `sessionStorage`. It does not create an online account. Logged-in players can claim one daily reward per local calendar day. Guest saves remain under `hopeforth-vision-saves`. A login named `mara` uses `hopeforth-vision-saves:mara`.
+Guest saves stay in the current browser under `hopeforth-vision-saves`. An online account requires an email, a password of at least 8 characters, and a player name. Logged-in saves and daily rewards are stored with that account. The daily reward day is counted in UTC.
 
 | Action | Result |
 | --- | --- |
@@ -328,7 +329,6 @@ To clear saves, use the browser’s site-data tools for this origin, or run this
 
 ```js
 localStorage.removeItem("hopeforth-vision-saves")
-localStorage.removeItem("hopeforth-vision-accounts")
 ```
 
 Private windows lose saves when the window closes, depending on the browser.
@@ -406,7 +406,7 @@ printf '%s\n' \
 
 ## 16. Vercel settings
 
-This is a static site. Vercel does not need to install packages or run a build.
+The game pages stay static. Account routes in `api/` run as Vercel serverless functions.
 
 | Setting | Value |
 | --- | --- |
@@ -414,8 +414,8 @@ This is a static site. Vercel does not need to install packages or run a build.
 | Root Directory | repository root (`.`) |
 | Build Command | empty |
 | Output Directory | empty, or `.` |
-| Install Command | empty |
-| Environment variables | none |
+| Install Command | default |
+| Environment variables | `DATABASE_URL` and `SESSION_SECRET` |
 
 `vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop. If the `mjrpro` Vercel project is still linked to this repository, `middleware.js` serves the shop on those hosts so `mjrpro.com` stays on the shop.
 
@@ -484,7 +484,8 @@ Then open the page and confirm:
 ## 20. Quick start card
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm start
 ```
 
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173), enter a name, then: walk to Alex → Talk → Quiet Garden → Save.

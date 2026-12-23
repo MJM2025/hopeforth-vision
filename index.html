@@ -30,18 +30,18 @@
           You can stop, rest, or leave whenever you want.
         </p>
         <section class="login-box" aria-labelledby="login-heading">
-          <h2 id="login-heading">Save login</h2>
-          <p class="muted">A login keeps this browser’s saves and daily rewards together. It stays on this device. It is not an online account.</p>
+          <h2 id="login-heading">Player account</h2>
+          <p class="muted">Create an online account with an email, a password, and the player name used in the game. Logged-in saves and daily rewards follow that account.</p>
           <form id="login-form">
-            <label for="login-name">Login name</label>
-            <input id="login-name" maxlength="24" autocomplete="username" />
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" maxlength="120" autocomplete="email" />
             <label for="login-password">Password</label>
             <input id="login-password" type="password" maxlength="72" autocomplete="current-password" />
-            <label for="login-display">Name in the game (optional)</label>
+            <label for="login-display">Player name</label>
             <input id="login-display" maxlength="40" autocomplete="nickname" placeholder="Traveler" />
             <div class="choice-row">
               <button type="submit" class="primary" value="login">Log in</button>
-              <button type="submit" value="create">Create save login</button>
+              <button type="submit" value="create">Create account</button>
             </div>
           </form>
           <p id="login-status" class="muted">Playing as a guest. Guest saves stay in this browser.</p>
@@ -56,7 +56,7 @@
           <label for="player-name">What is your name, traveler?</label>
           <input id="player-name" name="player-name" maxlength="40" autocomplete="nickname" placeholder="Traveler" />
           <div id="start-saves" class="save-box hidden">
-            <label for="start-load">Load a browser save?</label>
+            <label for="start-load">Load a save?</label>
             <select id="start-load">
               <option value="">Start a new game</option>
             </select>
@@ -146,7 +146,7 @@
     <dialog id="journal-dialog">
       <form method="dialog" id="journal-form">
         <h2>Journal</h2>
-        <p class="muted">What you write can begin a personal story chapter. Entries stay in this browser. This is not therapy.</p>
+        <p class="muted">What you write can begin a personal story chapter. A guest journal stays in this browser. An account save can keep it with the online account. This is not therapy.</p>
         <pre id="journal-recent" class="journal-recent"></pre>
         <label for="journal-entry">Add a journal entry (optional)</label>
         <textarea id="journal-entry" rows="3"></textarea>

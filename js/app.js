@@ -6,6 +6,8 @@ import {
   dailyStatus,
   loginAccount,
   logoutAccount,
+  refreshRemoteSaves,
+  restoreSession,
 } from "./accounts.js";
 import {
   INTERIORS,
@@ -71,7 +73,7 @@ function refreshLoginUi() {
   if (!session) {
     loginStatus.textContent = "Playing as a guest. Guest saves stay in this browser.";
   } else {
-    loginStatus.textContent = `Logged in as ${session.displayName}. Saves for this login stay in this browser.`;
+    loginStatus.textContent = `Logged in as ${session.displayName}. Saves for this account are stored online.`;
     const rewardText = status.claimed
       ? `Daily reward claimed. Streak: ${status.streak} day${status.streak === 1 ? "" : "s"}.`
       : `Day ${status.nextStreak} reward ready: ${status.reward.label}.`;
@@ -91,8 +93,8 @@ function refreshLoginUi() {
   startSaves.classList.toggle("hidden", names.length === 0);
 }
 
-function claimReward(inGame) {
-  const result = claimDailyReward();
+async function claimReward(inGame) {
+  const result = await claimDailyReward();
   if (!result.ok) {
     if (inGame && game) {
       game.push(result.error);
@@ -105,7 +107,7 @@ function claimReward(inGame) {
   }
   showLoginError("");
   if (inGame && game && playing) {
-    game.applyPendingDailyReward();
+    await game.applyPendingDailyReward();
     render(game.snapshot());
   }
   refreshLoginUi();
@@ -193,8 +195,8 @@ function render(snapshot) {
   const session = currentSession();
   const status = dailyStatus();
   document.getElementById("status-login").textContent = session
-    ? `Save login: ${session.displayName}${status ? ` · streak ${status.claimed ? status.streak : status.nextStreak - 1}` : ""}`
-    : "Guest play. Log in on the start screen to keep a named save login.";
+    ? `Account: ${session.displayName}${status ? ` · streak ${status.claimed ? status.streak : status.nextStreak - 1}` : ""}`
+    : "Guest play. Create an account on the start screen to keep an online save.";
   refreshLoginUi();
   document.getElementById("location-name").textContent = snapshot.location.name || "Unknown place";
 
@@ -440,6 +442,7 @@ async function boot() {
   try {
     const content = await loadContent();
     game = new Game(content);
+    await restoreSession();
     refreshLoginUi();
   } catch (error) {
     loadError.textContent = `The game could not load its story files. ${error.message}`;
@@ -447,7 +450,7 @@ async function boot() {
   }
 }
 
-startForm.addEventListener("submit", (event) => {
+startForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!game) return;
   const session = currentSession();
@@ -457,19 +460,24 @@ startForm.addEventListener("submit", (event) => {
   gameScreen.classList.remove("hidden");
   if (saveName) game.load(saveName);
   else game.startNew(name);
+  await game.applyPendingDailyReward();
   beginPlay();
   refreshLoginUi();
 });
 
 document.getElementById("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const username = document.getElementById("login-name").value;
+  const email = document.getElementById("login-email").value;
   const password = document.getElementById("login-password").value;
-  const displayName = document.getElementById("login-display").value;
+  const playerName = document.getElementById("login-display").value;
   const creating = event.submitter && event.submitter.value === "create";
+  if (creating && !playerName.trim()) {
+    showLoginError("Enter the player name for this account.");
+    return;
+  }
   const result = creating
-    ? await createAccount(username, password, displayName)
-    : await loginAccount(username, password);
+    ? await createAccount(email, password, playerName)
+    : await loginAccount(email, password);
   if (!result.ok) {
     showLoginError(result.error);
     return;
@@ -479,8 +487,8 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
   refreshLoginUi();
 });
 
-document.getElementById("logout-btn").addEventListener("click", () => {
-  logoutAccount();
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  await logoutAccount();
   playing = false;
   gameScreen.classList.add("hidden");
   startScreen.classList.remove("hidden");
@@ -519,10 +527,11 @@ document.getElementById("journal-form").addEventListener("submit", (event) => {
   }
 });
 
-document.getElementById("save-form").addEventListener("submit", (event) => {
+document.getElementById("save-form").addEventListener("submit", async (event) => {
   const submitter = event.submitter;
   if (submitter && submitter.value === "save") {
-    game.save(document.getElementById("save-name").value);
+    await game.save(document.getElementById("save-name").value);
+    await refreshRemoteSaves();
     render(game.snapshot());
   }
 });
@@ -533,7 +542,10 @@ document.getElementById("load-form").addEventListener("submit", (event) => {
     const name = document.getElementById("load-name").value;
     if (name) {
       game.load(name);
-      beginPlay();
+      game.applyPendingDailyReward().then(() => {
+        beginPlay();
+        render(game.snapshot());
+      });
     }
   }
 });

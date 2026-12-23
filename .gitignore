@@ -4,6 +4,9 @@ __pycache__/
 *.py[cod]
 cli/saves/
 saves/
+.data/
+node_modules/
+.env
 *.log
 unity/Library/
 unity/Temp/
