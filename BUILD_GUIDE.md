@@ -411,7 +411,7 @@ This is a static site. Vercel does not need to install packages or run a build.
 | Install Command | empty |
 | Environment variables | none |
 
-`vercel.json` only turns on clean URLs. `index.html` is the entry page.
+`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop; host rewrites in `vercel.json` keep that domain from serving this game if the `mjrpro` Vercel project is still linked to this repository.
 
 Do not set the root directory to `cli/`. That folder is the terminal game, not the website.
 
