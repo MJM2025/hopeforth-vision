@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      (function () {
+        var host = String(location.hostname || "").toLowerCase();
+        if (host === "mjrpro.com" || host === "www.mjrpro.com" || host === "mjrpro.vercel.app") {
+          location.replace("https://mjrpro-site.vercel.app/" + location.search + location.hash);
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2a1848" />
     <title>Hopeforth Vision</title>
