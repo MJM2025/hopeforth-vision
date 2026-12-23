@@ -15,7 +15,7 @@ function requestHost(request) {
   return raw.split(":")[0];
 }
 
-export default function middleware(request) {
+export default async function middleware(request) {
   const url = new URL(request.url);
   const host = requestHost(request);
 
@@ -26,7 +26,21 @@ export default function middleware(request) {
   }
 
   const destination = new URL(url.pathname + url.search, SHOP_ORIGIN);
-  return new Response(null, {
-    headers: { "x-middleware-rewrite": destination.toString() },
+  const upstream = await fetch(destination, {
+    method: request.method === "HEAD" ? "HEAD" : "GET",
+    headers: {
+      accept: request.headers.get("accept") || "*/*",
+    },
+    redirect: "follow",
+  });
+
+  const headers = new Headers();
+  const contentType = upstream.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  headers.set("cache-control", "public, max-age=0, must-revalidate");
+
+  return new Response(request.method === "HEAD" ? null : upstream.body, {
+    status: upstream.status,
+    headers,
   });
 }

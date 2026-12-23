@@ -58,7 +58,7 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── BUILD_GUIDE.md          # this guide
 ├── README.md
 ├── vercel.json
-├── middleware.js           # rewrite MJRPro hosts to the shop
+├── middleware.js           # serve the shop on MJRPro hosts
 ├── package.json            # optional local serve script only
 ├── css/style.css
 ├── js/
@@ -417,7 +417,7 @@ This is a static site. Vercel does not need to install packages or run a build.
 | Install Command | empty |
 | Environment variables | none |
 
-`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop. If the `mjrpro` Vercel project is still linked to this repository, `middleware.js` rewrites those hosts to the shop so `mjrpro.com` does not serve this game.
+`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop. If the `mjrpro` Vercel project is still linked to this repository, `middleware.js` serves the shop on those hosts so `mjrpro.com` stays on the shop.
 
 Speed Insights is the HTML snippet in `index.html`, not the Next.js component. After deploy, Vercel serves `/_vercel/speed-insights/script.js` and collects visits at `/_vercel/speed-insights/vitals`. Leave the install and build commands empty.
 
