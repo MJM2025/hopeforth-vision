@@ -1,4 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mjrpro.com" }],
+      "destination": "https://mjrpro-site.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "mjrpro.com" }],
+      "destination": "https://mjrpro-site.vercel.app/:path*"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.mjrpro.com" }],
+      "destination": "https://mjrpro-site.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.mjrpro.com" }],
+      "destination": "https://mjrpro-site.vercel.app/:path*"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mjrpro.vercel.app" }],
+      "destination": "https://mjrpro-site.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "mjrpro.vercel.app" }],
+      "destination": "https://mjrpro-site.vercel.app/:path*"
+    }
+  ]
 }

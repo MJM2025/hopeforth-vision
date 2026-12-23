@@ -21,6 +21,10 @@ You can also run `npm start` if Node is installed; that script only starts the s
 
 Enter a name, then walk the town with arrow keys, WASD, or the touch pad. Step into a doorway to visit a place. Stand near someone and press **E** or **Talk**. You can still use buttons or type commands such as `look`, `talk alex`, `go garden`, `use grounding_5_4_3_2_1`, `save`, and `load`.
 
+A journal entry can begin a personal story chapter based on the words in that entry. The chapter asks the player to visit a matching place, talk with the person there, and write one more sentence. Journal text stays in the browser.
+
+A save login is also stored only in this browser. It is not an online account. After login, a player can claim one daily reward per local calendar day. Guest play still works without a login.
+
 Asset paths are relative, so the same files work at `/` and under `/hopeforth-vision/`.
 
 ## Vercel
@@ -39,6 +43,8 @@ This repo is ready as a static site. Do not add a framework preset.
 Vercel should serve `index.html`, `css/`, `js/`, and `data/` as static files.
 
 `index.html` loads Vercel Speed Insights from `/_vercel/speed-insights/script.js`. That route is provided by the Vercel deployment. Local serving does not include it. The Next.js `<SpeedInsights />` component is not used, because this site is static HTML.
+
+This repository is the Hopeforth Vision game. The live game domain is [https://www.hopeforth.online](https://www.hopeforth.online). [https://mjrpro.com](https://mjrpro.com) belongs to the separate MJRPro shop. If the `mjrpro` Vercel project is still connected to this repository, `vercel.json` rewrites those MJRPro hosts to the shop deployment at `https://mjrpro-site.vercel.app`.
 
 ## Unity version
 

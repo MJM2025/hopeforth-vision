@@ -2,7 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      (function () {
+        var host = String(location.hostname || "").toLowerCase();
+        if (host === "mjrpro.com" || host === "www.mjrpro.com" || host === "mjrpro.vercel.app") {
+          location.replace("https://mjrpro-site.vercel.app/" + location.search + location.hash);
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2a1848" />
     <title>Hopeforth Vision</title>
     <meta
       name="description"
@@ -28,6 +37,29 @@
           Walk a quiet town, visit each place, talk with people who listen, and try optional practices.
           You can stop, rest, or leave whenever you want.
         </p>
+        <section class="login-box" aria-labelledby="login-heading">
+          <h2 id="login-heading">Save login</h2>
+          <p class="muted">A login keeps this browser’s saves and daily rewards together. It stays on this device. It is not an online account.</p>
+          <form id="login-form">
+            <label for="login-name">Login name</label>
+            <input id="login-name" maxlength="24" autocomplete="username" />
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" maxlength="72" autocomplete="current-password" />
+            <label for="login-display">Name in the game (optional)</label>
+            <input id="login-display" maxlength="40" autocomplete="nickname" placeholder="Traveler" />
+            <div class="choice-row">
+              <button type="submit" class="primary" value="login">Log in</button>
+              <button type="submit" value="create">Create save login</button>
+            </div>
+          </form>
+          <p id="login-status" class="muted">Playing as a guest. Guest saves stay in this browser.</p>
+          <div id="daily-start" class="daily-box hidden">
+            <p id="daily-start-status"></p>
+            <button type="button" id="daily-start-claim" class="primary">Claim daily reward</button>
+          </div>
+          <button type="button" id="logout-btn" class="hidden">Log out</button>
+          <p id="login-error" class="error hidden"></p>
+        </section>
         <form id="start-form">
           <label for="player-name">What is your name, traveler?</label>
           <input id="player-name" name="player-name" maxlength="40" autocomplete="nickname" placeholder="Traveler" />
@@ -58,6 +90,12 @@
               <div><dt>Awareness</dt><dd id="stat-awareness"></dd></div>
             </dl>
             <p id="status-rels" class="muted"></p>
+            <p id="status-login" class="muted"></p>
+          </div>
+          <div id="daily-panel" class="panel hidden">
+            <h2>Daily reward</h2>
+            <p id="daily-status" class="muted"></p>
+            <button type="button" id="daily-claim" class="primary">Claim daily reward</button>
           </div>
           <div class="panel">
             <h2>Here</h2>
@@ -116,6 +154,7 @@
     <dialog id="journal-dialog">
       <form method="dialog" id="journal-form">
         <h2>Journal</h2>
+        <p class="muted">What you write can begin a personal story chapter. Entries stay in this browser. This is not therapy.</p>
         <pre id="journal-recent" class="journal-recent"></pre>
         <label for="journal-entry">Add a journal entry (optional)</label>
         <textarea id="journal-entry" rows="3"></textarea>

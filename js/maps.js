@@ -3,24 +3,24 @@ export const TILE = 32;
 const SOLID = new Set(["#", "T", "~", "H", "R", "F", "B", "W", "L", "K"]);
 
 export const LOCATION_STYLE = {
-  safe_haven: { roof: "#c4785a", wall: "#f0d7b8", trim: "#8a4e38", sign: "Safe Haven" },
-  garden: { roof: "#6f9a62", wall: "#d7e6c8", trim: "#3f6a38", sign: "Quiet Garden" },
-  library: { roof: "#6b5a8a", wall: "#e6dcc8", trim: "#3f3458", sign: "Lantern Library" },
-  community_kitchen: { roof: "#c48a3a", wall: "#f3e0c0", trim: "#8a5a20", sign: "Kitchen" },
-  riverside: { roof: "#4f7f96", wall: "#d5e4ea", trim: "#2f5566", sign: "Riverside" },
-  overlook: { roof: "#8a7a58", wall: "#e8dfc8", trim: "#5a4e34", sign: "Overlook" },
-  workshop: { roof: "#8a6244", wall: "#ead8c4", trim: "#5a3c28", sign: "Workshop" },
+  safe_haven: { roof: "#b4233a", wall: "#f4efe8", trim: "#6e1830", sign: "Safe Haven" },
+  garden: { roof: "#3f6f8f", wall: "#e7f2f8", trim: "#23485c", sign: "Quiet Garden" },
+  library: { roof: "#5b3d86", wall: "#efe6f8", trim: "#342250", sign: "Lantern Library" },
+  community_kitchen: { roof: "#c81e3a", wall: "#fff6f4", trim: "#7a1830", sign: "Kitchen" },
+  riverside: { roof: "#2f6f8a", wall: "#e5f3f8", trim: "#1d4658", sign: "Riverside" },
+  overlook: { roof: "#6a4f86", wall: "#f3eef8", trim: "#3d2c58", sign: "Overlook" },
+  workshop: { roof: "#8a3048", wall: "#f7eef2", trim: "#542033", sign: "Workshop" },
 };
 
 export const NPC_LOOK = {
-  alex: { cloth: "#3f6f62", hair: "#3a2a22", skin: "#e2b894" },
-  mira: { cloth: "#5d8a4a", hair: "#6a3e28", skin: "#e8c4a4" },
-  rowan: { cloth: "#a3543c", hair: "#2c241c", skin: "#d9ae88" },
-  jordan: { cloth: "#c4923a", hair: "#4a3424", skin: "#e0b890" },
-  jun: { cloth: "#4a4f86", hair: "#1e1a18", skin: "#e6c2a0" },
-  elena: { cloth: "#3f6d8a", hair: "#5a4030", skin: "#e4be9c" },
-  soren: { cloth: "#6a4f7a", hair: "#3a3028", skin: "#ddb492" },
-  kai: { cloth: "#7a5a3a", hair: "#2a221c", skin: "#d8ae86" },
+  alex: { cloth: "#c81e3a", stripe: "#f7f4ff", hair: "#1c1412", skin: "#e2b894", fur: true, glasses: false },
+  mira: { cloth: "#d6455d", stripe: "#fff7f8", hair: "#8a3a28", skin: "#e8c4a4", fur: true, glasses: false },
+  rowan: { cloth: "#9e1d34", stripe: "#f4f0ff", hair: "#241c18", skin: "#d9ae88", fur: true, glasses: true },
+  jordan: { cloth: "#c81e3a", stripe: "#ffe8ec", hair: "#4a3424", skin: "#e0b890", fur: true, glasses: false },
+  jun: { cloth: "#3d4f9a", stripe: "#e7ecff", hair: "#141018", skin: "#e6c2a0", fur: true, glasses: true },
+  elena: { cloth: "#2f5f8a", stripe: "#e8f4ff", hair: "#5a4030", skin: "#e4be9c", fur: true, glasses: false },
+  soren: { cloth: "#6a3d86", stripe: "#f3e9ff", hair: "#3a3028", skin: "#ddb492", fur: true, glasses: true },
+  kai: { cloth: "#8a3048", stripe: "#fff4f6", hair: "#2a221c", skin: "#d8ae86", fur: true, glasses: false },
 };
 
 function grid(width, height, fill) {
