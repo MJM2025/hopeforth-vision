@@ -259,6 +259,8 @@ The prompt text is shown for you to consider. The game does not require a typed 
 2. Practice `grounding_5_4_3_2_1`
 3. Write one journal sentence
 
+A later journal entry can also start a personal story chapter. The chapter quotes a short excerpt of that entry, then asks the player to visit the matching place, talk with the person there, and write one more sentence. If an entry looks like a crisis, the game shows crisis resources and does not turn that entry into a quest. Journal text is not sent to a server.
+
 Other quests start from conversation:
 
 | Quest id | Title | How it begins |
@@ -290,7 +292,7 @@ Mood changes from techniques, rest, `hard moment`, dialogue, and quest rewards a
 
 ## 13. Browser saves
 
-Saves stay on the current browser and device.
+Saves stay on the current browser and device. A save login is local to this browser as well. It uses a password hash in `localStorage` and a session in `sessionStorage`. It does not create an online account. Logged-in players can claim one daily reward per local calendar day. Guest saves remain under `hopeforth-vision-saves`. A login named `mara` uses `hopeforth-vision-saves:mara`.
 
 | Action | Result |
 | --- | --- |
@@ -315,7 +317,9 @@ A save payload looks like this:
   "flags": ["met_alex", "met_mira"],
   "visited": ["safe_haven", "garden"],
   "current_location": "garden",
-  "quests": { "active": {} }
+  "quests": { "active": {} },
+  "storyChapter": 1,
+  "storyQuests": {}
 }
 ```
 
@@ -323,6 +327,7 @@ To clear saves, use the browser’s site-data tools for this origin, or run this
 
 ```js
 localStorage.removeItem("hopeforth-vision-saves")
+localStorage.removeItem("hopeforth-vision-accounts")
 ```
 
 Private windows lose saves when the window closes, depending on the browser.
