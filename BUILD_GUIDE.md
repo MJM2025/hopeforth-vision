@@ -58,6 +58,7 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── BUILD_GUIDE.md          # this guide
 ├── README.md
 ├── vercel.json
+├── middleware.js           # rewrite MJRPro hosts to the shop
 ├── package.json            # optional local serve script only
 ├── css/style.css
 ├── js/
@@ -416,7 +417,7 @@ This is a static site. Vercel does not need to install packages or run a build.
 | Install Command | empty |
 | Environment variables | none |
 
-`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop; host rewrites in `vercel.json` keep that domain from serving this game if the `mjrpro` Vercel project is still linked to this repository.
+`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop. If the `mjrpro` Vercel project is still linked to this repository, `middleware.js` rewrites those hosts to the shop so `mjrpro.com` does not serve this game.
 
 Do not set the root directory to `cli/`. That folder is the terminal game, not the website.
 

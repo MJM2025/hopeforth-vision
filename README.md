@@ -42,7 +42,7 @@ This repo is ready as a static site. Do not add a framework preset.
 
 Vercel should serve `index.html`, `css/`, `js/`, and `data/` as static files.
 
-This repository is the Hopeforth Vision game. The live game domain is [https://www.hopeforth.online](https://www.hopeforth.online). [https://mjrpro.com](https://mjrpro.com) belongs to the separate MJRPro shop. If the `mjrpro` Vercel project is still connected to this repository, `vercel.json` rewrites those MJRPro hosts to the shop deployment at `https://mjrpro-site.vercel.app`.
+This repository is the Hopeforth Vision game. The live game domain is [https://www.hopeforth.online](https://www.hopeforth.online). [https://mjrpro.com](https://mjrpro.com) belongs to the separate MJRPro shop. If the `mjrpro` Vercel project is still connected to this repository, `middleware.js` rewrites those MJRPro hosts to the shop at `https://mjrpro-site.vercel.app` so `mjrpro.com` can keep serving the shop.
 
 ## Unity version
 
