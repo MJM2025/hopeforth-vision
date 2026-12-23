@@ -21,6 +21,10 @@ You can also run `npm start` if Node is installed; that script only starts the s
 
 Enter a name, then walk the town with arrow keys, WASD, or the touch pad. Step into a doorway to visit a place. Stand near someone and press **E** or **Talk**. You can still use buttons or type commands such as `look`, `talk alex`, `go garden`, `use grounding_5_4_3_2_1`, `save`, and `load`.
 
+A journal entry can begin a personal story chapter based on the words in that entry. The chapter asks the player to visit a matching place, talk with the person there, and write one more sentence. Journal text stays in the browser.
+
+A save login is also stored only in this browser. It is not an online account. After login, a player can claim one daily reward per local calendar day. Guest play still works without a login.
+
 Asset paths are relative, so the same files work at `/` and under `/hopeforth-vision/`.
 
 ## Vercel
