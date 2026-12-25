@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#032a36" />
+    <title>Hopeforth 3D town</title>
+    <meta
+      name="description"
+      content="A walkable 3D concept of Hopeforth town. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+    />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/town.css" />
+  </head>
+  <body class="town-body">
+    <a class="skip" href="#town-canvas">Skip to town</a>
+    <header class="banner" role="banner">
+      <div class="banner-brand">
+        <img src="brand/hopeforth-mark.jpg" alt="" width="36" height="40" />
+        <p class="banner-title">Hopeforth</p>
+      </div>
+      <p>
+        A supportive, fictional journey. This is <strong>not therapy</strong>, diagnosis, or a substitute for professional care.
+        If you are in crisis, contact local emergency services or a crisis line (e.g. <strong>988</strong> in the US).
+      </p>
+    </header>
+    <main class="town-shell">
+      <canvas id="town-canvas" tabindex="0" aria-label="Walkable Hopeforth town"></canvas>
+      <section class="town-hud panel">
+        <p class="brand-word">HOPEFORTH</p>
+        <h1>Town concept</h1>
+        <p class="muted">Walk the cobbled road from the garden gate toward the mist. This is a 3D concept of the town, not the playable game.</p>
+        <p id="town-place" class="town-place">Garden gate</p>
+        <p id="town-note" class="muted">The road starts at the iron gate, with the stone cottage on the right.</p>
+        <p class="brand-links">
+          <a href="./">Back to the game</a>
+          <a href="brand.html">Brand</a>
+          <a href="community.html">Discord</a>
+        </p>
+        <details>
+          <summary>Town reference</summary>
+          <img src="brand/town-reference.jpg" alt="Reference view of Hopeforth town at sunrise" width="1280" height="720" />
+        </details>
+        <p class="muted how-to">Drag to look. Walk with WASD, arrow keys, or the pad. On a phone, use the pad and drag the view.</p>
+      </section>
+      <div class="town-pad" aria-label="Walk controls">
+        <button type="button" data-walk="forward">Ahead</button>
+        <button type="button" data-walk="left">Left</button>
+        <button type="button" data-walk="back">Back</button>
+        <button type="button" data-walk="right">Right</button>
+      </div>
+      <p id="town-error" class="error hidden">This browser could not start the 3D town.</p>
+    </main>
+    <script type="module" src="js/town3d.js"></script>
+    <script>
+      window.addEventListener("error", function () {
+        var error = document.getElementById("town-error");
+        if (error) error.classList.remove("hidden");
+      });
+    </script>
+  </body>
+</html>

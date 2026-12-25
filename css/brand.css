@@ -1,0 +1,48 @@
+.brand-page {
+  display: grid;
+  gap: 16px;
+  width: min(980px, calc(100% - 24px));
+}
+.brand-hero {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.brand-hero-logo {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.brand-list { margin: 0; padding-left: 1.2rem; }
+.brand-list li { margin: 0 0 8px; }
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.swatch {
+  min-height: 92px;
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--swatch);
+  color: #fcf4d3;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+}
+.swatch.light { color: #163038; border: 1px solid var(--line); }
+.swatch span { font-weight: 700; }
+.swatch code { font-size: 0.85rem; }
+.brand-world img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  display: block;
+  margin: 8px 0 12px;
+}
+@media (max-width: 720px) {
+  .brand-hero { grid-template-columns: 1fr; }
+  .brand-hero-logo { width: min(240px, 100%); }
+}

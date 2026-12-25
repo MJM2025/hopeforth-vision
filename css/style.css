@@ -1,16 +1,18 @@
 :root {
-  --bg: #16102a;
-  --ink: #22182f;
-  --muted: #5d5270;
-  --panel: #f7f3ff;
-  --line: #d9cce8;
-  --accent: #c81e3a;
-  --accent-ink: #fff7f8;
+  --bg: #032a36;
+  --ink: #163038;
+  --muted: #4d6468;
+  --panel: #f7f1e4;
+  --line: #d9cba8;
+  --accent: #c8892e;
+  --accent-ink: #1a1408;
   --crisis: #8a3b32;
-  --shadow: 0 12px 32px rgba(12, 6, 28, 0.28);
+  --shadow: 0 12px 32px rgba(2, 18, 22, 0.32);
   --radius: 16px;
-  --fur: #f4f0ff;
-  --night: #2a1848;
+  --fur: #fcf4d3;
+  --night: #032a36;
+  --gold: #efb042;
+  --cream: #fcf4d3;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
 }
 
@@ -20,9 +22,9 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, #6a2a78 0, transparent 34%),
-    radial-gradient(circle at top right, #243868 0, transparent 30%),
-    linear-gradient(180deg, #24163c 0%, var(--bg) 48%, #1a1430 100%);
+    radial-gradient(circle at 18% 0%, #1d5a52 0, transparent 32%),
+    radial-gradient(circle at 88% 8%, #8a6230 0, transparent 26%),
+    linear-gradient(180deg, #0a3a42 0%, var(--bg) 52%, #021c24 100%);
   min-height: 100vh;
 }
 
@@ -43,16 +45,49 @@ body {
   top: 0;
   z-index: 20;
   padding: 12px 20px;
-  background: #2a1848;
-  color: #f7f4ff;
+  background: #032a36;
+  color: #fcf4d3;
   line-height: 1.45;
-  border-bottom: 6px solid transparent;
-  border-image: repeating-linear-gradient(
-    -28deg,
-    #c81e3a 0 10px,
-    #f7f4ff 10px 20px
-  ) 6;
+  border-bottom: 4px solid #efb042;
 }
+.banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.banner-brand img {
+  width: 36px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.brand-lockup {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  text-align: center;
+}
+.brand-lockup img {
+  width: min(220px, 70%);
+  height: auto;
+  border-radius: 18px;
+}
+.brand-word {
+  margin: 0;
+  letter-spacing: 0.22em;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 1.15rem;
+  color: #1a3338;
+}
+.brand-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 12px;
+}
+.brand-links a { color: #1d5a52; }
 .banner-title {
   margin: 0 0 4px;
   letter-spacing: 0.04em;
@@ -80,7 +115,7 @@ main {
   border-radius: 12px;
   padding: 12px;
   margin: 12px 0 18px;
-  background: #efe8f8;
+  background: #efe4cc;
 }
 .login-box h2 { margin-bottom: 8px; }
 .provider-box { margin-top: 12px; }
@@ -91,7 +126,7 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: #f7f3ff;
+  background: #fbf6ea;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 10px;
@@ -115,7 +150,7 @@ input, select, textarea {
 }
 button {
   border: 1px solid var(--line);
-  background: #efe8f8;
+  background: #efe4cc;
   color: var(--ink);
   border-radius: 999px;
   padding: 8px 14px;
@@ -124,7 +159,7 @@ button {
 button.primary {
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: #8e1830;
+  border-color: #8a5e1c;
 }
 button:disabled {
   cursor: default;
@@ -149,7 +184,7 @@ button:disabled {
   margin: 0;
 }
 .stats div {
-  background: #efe8f8;
+  background: #efe4cc;
   border-radius: 12px;
   padding: 8px 10px;
 }
@@ -170,7 +205,7 @@ button:disabled {
 }
 .world-wrap {
   position: relative;
-  background: #c5d4ea;
+  background: #c9b48a;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -186,7 +221,7 @@ button:disabled {
   margin: 0;
   padding: 8px 12px;
   background: var(--night);
-  color: #f7f4ff;
+  color: #fcf4d3;
   min-height: 2.2em;
 }
 .dialogue-overlay {
@@ -194,7 +229,7 @@ button:disabled {
   left: 12px;
   right: 12px;
   bottom: 48px;
-  background: rgba(247, 243, 255, 0.96);
+  background: rgba(247, 241, 228, 0.96);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
@@ -240,7 +275,7 @@ button:disabled {
   padding-right: 6px;
   min-height: 120px;
   max-height: 180px;
-  background: #efe8f8;
+  background: #efe4cc;
   border-radius: 12px;
   padding: 10px 12px;
 }
@@ -269,10 +304,10 @@ dialog {
   background: var(--panel);
   color: var(--ink);
 }
-dialog::backdrop { background: rgba(16, 10, 32, 0.55); }
+dialog::backdrop { background: rgba(2, 22, 28, 0.62); }
 .journal-recent {
   white-space: pre-wrap;
-  background: #efe8f8;
+  background: #efe4cc;
   padding: 10px;
   border-radius: 10px;
   max-height: 180px;

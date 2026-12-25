@@ -1,0 +1,68 @@
+{
+  "serverName": "Hopeforth",
+  "mainChannel": "hopeforth",
+  "inviteNote": "The live Discord server is not open yet. A server owner creates the Hopeforth server, invites a bot with Manage Channels, then runs discord/setup.mjs.",
+  "categories": [
+    {
+      "name": "Welcome",
+      "channels": [
+        {
+          "name": "rules",
+          "topic": "How Hopeforth Discord works. This community is not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+        },
+        {
+          "name": "announcements",
+          "topic": "Town news from Hopeforth. Read only for visitors."
+        },
+        {
+          "name": "crisis-resources",
+          "topic": "Hopeforth cannot help in an emergency. Contact local emergency services or a crisis line such as 988 in the US."
+        }
+      ]
+    },
+    {
+      "name": "Town",
+      "channels": [
+        {
+          "name": "hopeforth",
+          "topic": "The main Hopeforth channel. Say hello, talk about the town, and leave whenever you want."
+        },
+        {
+          "name": "introductions",
+          "topic": "A short hello is enough. Share only what you want."
+        },
+        {
+          "name": "daily-practice",
+          "topic": "Optional practices from the game. These are not treatments."
+        }
+      ]
+    },
+    {
+      "name": "Places",
+      "channels": [
+        { "name": "safe-haven", "topic": "Talk about Safe Haven." },
+        { "name": "quiet-garden", "topic": "Talk about the Quiet Garden." },
+        { "name": "lantern-library", "topic": "Talk about the Lantern Library." },
+        { "name": "community-kitchen", "topic": "Talk about the Community Kitchen." },
+        { "name": "riverside-path", "topic": "Talk about the Riverside Path." },
+        { "name": "hill-overlook", "topic": "Talk about the Hill Overlook." },
+        { "name": "open-workshop", "topic": "Talk about the Open Workshop." }
+      ]
+    },
+    {
+      "name": "Help",
+      "channels": [
+        { "name": "game-help", "topic": "Questions about playing Hopeforth." },
+        { "name": "bug-reports", "topic": "Report something that broke in the game." }
+      ]
+    }
+  ],
+  "rules": [
+    "Hopeforth is a fictional town. It is not therapy, diagnosis, or emergency care.",
+    "If you are in crisis, contact local emergency services or a crisis line such as 988 in the US.",
+    "Be kind. Do not pressure anyone to share more than they want.",
+    "Do not give medical advice or tell someone what they feel.",
+    "Do not post another person's private journal or account details.",
+    "You can stop, rest, or leave whenever you want."
+  ]
+}

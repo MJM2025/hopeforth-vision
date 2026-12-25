@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#032a36" />
+    <title>Hopeforth Discord</title>
+    <meta
+      name="description"
+      content="The Hopeforth Discord plan. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+    />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/brand.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to Discord plan</a>
+    <header class="banner" role="banner">
+      <div class="banner-brand">
+        <img src="brand/hopeforth-mark.jpg" alt="" width="36" height="40" />
+        <p class="banner-title">Hopeforth</p>
+      </div>
+      <p>
+        A supportive, fictional journey. This is <strong>not therapy</strong>, diagnosis, or a substitute for professional care.
+        If you are in crisis, contact local emergency services or a crisis line (e.g. <strong>988</strong> in the US).
+      </p>
+    </header>
+    <main id="main" class="brand-page">
+      <section class="panel">
+        <p class="brand-word">HOPEFORTH</p>
+        <h1>Discord</h1>
+        <p class="lede">
+          The main channel is <strong>#hopeforth</strong>. It is a quiet place to talk about the town.
+          The live Discord server is not open yet.
+        </p>
+        <p class="muted" id="discord-status">No invite is published, because the server has not been created.</p>
+        <p class="brand-links">
+          <a href="./">Play the town</a>
+          <a href="brand.html">Brand</a>
+          <a href="town.html">Walk the 3D town</a>
+        </p>
+      </section>
+      <section class="panel">
+        <h2>Channels</h2>
+        <div id="channel-plan"></div>
+      </section>
+      <section class="panel">
+        <h2>Rules</h2>
+        <ul class="brand-list" id="discord-rules"></ul>
+      </section>
+    </main>
+    <script type="module">
+      const plan = await fetch("discord/channels.json").then((response) => response.json());
+      const root = document.getElementById("channel-plan");
+      for (const category of plan.categories) {
+        const heading = document.createElement("h3");
+        heading.textContent = category.name;
+        root.appendChild(heading);
+        const list = document.createElement("ul");
+        list.className = "brand-list";
+        for (const channel of category.channels) {
+          const item = document.createElement("li");
+          item.textContent = `#${channel.name} — ${channel.topic}`;
+          list.appendChild(item);
+        }
+        root.appendChild(list);
+      }
+      const rules = document.getElementById("discord-rules");
+      for (const rule of plan.rules) {
+        const item = document.createElement("li");
+        item.textContent = rule;
+        rules.appendChild(item);
+      }
+    </script>
+  </body>
+</html>

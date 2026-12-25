@@ -8,6 +8,7 @@
     "serve": "node server.mjs"
   },
   "dependencies": {
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "three": "^0.172.0"
   }
 }

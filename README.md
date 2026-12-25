@@ -1,6 +1,6 @@
-# Hopeforth Vision
+# Hopeforth
 
-A supportive, fictional top-down RPG about emotional awareness, coping skills, and gentle self-reflection.
+A supportive, fictional town about emotional awareness, coping skills, and gentle self-reflection. The public name is Hopeforth. Older notes may still say Hopeforth Vision.
 
 **This is not therapy**, diagnosis, or a substitute for professional mental health care.  
 If you are in crisis, contact local emergency services or a crisis line (for example **988** in the United States).
@@ -19,6 +19,8 @@ npm start
 Then open [http://127.0.0.1:4174](http://127.0.0.1:4174).
 
 `npm start` serves the game and the account API. Local accounts are stored in `.data/hopeforth.sqlite`. The live site needs `DATABASE_URL` and `SESSION_SECRET` on the Vercel project.
+
+The logo, colors, and voice are on [brand.html](brand.html). A walkable 3D concept of the town is on [town.html](town.html). The Discord channel plan is on [community.html](community.html). The playable game stays the top-down town.
 
 Enter a name, then walk the town with arrow keys, WASD, or the touch pad. Step into a doorway to visit a place. Stand near someone and press **E** or **Talk**. You can still use buttons or type commands such as `look`, `talk alex`, `go garden`, `use grounding_5_4_3_2_1`, `save`, and `load`.
 
@@ -80,6 +82,11 @@ Python 3.10+ is enough. The CLI uses only the standard library and writes saves 
 
 ```text
 index.html          browser game
+brand.html          logo, colors, and voice
+town.html           walkable 3D town concept
+community.html      Discord channel plan
+discord/            channel list and setup script
+brand/              logo, mark, and town reference
 css/style.css
 js/engine.js        game rules ported from the Python version
 js/app.js           walking, touch controls, dialogue, and page UI
