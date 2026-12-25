@@ -385,9 +385,29 @@ function render(snapshot) {
   lastPrompt = prompt;
 }
 
+function havenSession() {
+  return sessionStorage.getItem("hopeforth-haven-active") === "1";
+}
+
+function persistHaven() {
+  if (!game || !havenSession()) return;
+  localStorage.setItem("hopeforth-haven-state", JSON.stringify(game.exportPayload()));
+}
+
+function returnToHaven() {
+  game.visitTown();
+  game.world.currentLocation = "safe_haven";
+  persistHaven();
+  location.href = "town.html";
+}
+
 function runCommand(command) {
   const previousScene = game.world.scene;
   const cmd = String(command || "").trim().toLowerCase();
+  if (havenSession() && (cmd === "go town" || cmd === "leave" || cmd === "exit town")) {
+    returnToHaven();
+    return;
+  }
   if (cmd === "journal") {
     const recent = game.player.journal.slice(-8);
     document.getElementById("journal-recent").textContent = recent.length
@@ -411,6 +431,7 @@ function runCommand(command) {
       use.addEventListener("click", () => {
         techniquesDialog.close();
         game.run(`use ${id}`);
+        persistHaven();
         render(game.snapshot());
       });
       card.append(use);
@@ -444,6 +465,7 @@ function runCommand(command) {
   }
   game.run(command);
   syncPoseAfterTravel(previousScene);
+  persistHaven();
   render(game.snapshot());
 }
 
@@ -462,6 +484,10 @@ function interact() {
     doorLockUntil = performance.now() + 450;
     render(game.snapshot());
   } else if (door && door.type === "exit") {
+    if (havenSession()) {
+      returnToHaven();
+      return;
+    }
     game.visitTown(townSpawn(door.locationId));
     doorLockUntil = performance.now() + 450;
     render(game.snapshot());
@@ -497,6 +523,10 @@ function movePlayer(dt) {
     doorLockUntil = performance.now() + 450;
     render(game.snapshot());
   } else if (door && door.type === "exit") {
+    if (havenSession()) {
+      returnToHaven();
+      return;
+    }
     game.visitTown(townSpawn(door.locationId));
     doorLockUntil = performance.now() + 450;
     render(game.snapshot());
@@ -557,6 +587,23 @@ async function boot() {
     await restoreSession();
     showLoginReturnMessage();
     refreshLoginUi();
+    const place = new URLSearchParams(location.search).get("place");
+    if (place) {
+      if (place === "safe_haven") {
+        location.href = "town.html";
+        return;
+      }
+      const havenName = sessionStorage.getItem("hopeforth-haven-name") || "Traveler";
+      const raw = localStorage.getItem("hopeforth-haven-state");
+      startScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      if (raw) game.restorePayload(JSON.parse(raw));
+      else game.startNew(havenName);
+      sessionStorage.setItem("hopeforth-haven-active", "1");
+      game.visitLocation(place, interiorSpawn(place));
+      await game.applyPendingDailyReward();
+      beginPlay();
+    }
   } catch (error) {
     loadError.textContent = `The game could not load its story files. ${error.message}`;
     loadError.classList.remove("hidden");
@@ -573,10 +620,17 @@ startForm.addEventListener("submit", async (event) => {
   }
   const name = document.getElementById("player-name").value || (session && session.displayName) || "";
   const saveName = startLoad.value;
+  if (!saveName) {
+    sessionStorage.setItem("hopeforth-haven-name", name.trim() || "Traveler");
+    sessionStorage.setItem("hopeforth-haven-active", "1");
+    localStorage.removeItem("hopeforth-haven-state");
+    location.href = "town.html";
+    return;
+  }
   startScreen.classList.add("hidden");
   gameScreen.classList.remove("hidden");
-  if (saveName) game.load(saveName);
-  else game.startNew(name);
+  sessionStorage.removeItem("hopeforth-haven-active");
+  game.load(saveName);
   await game.applyPendingDailyReward();
   beginPlay();
   refreshLoginUi();
@@ -647,6 +701,7 @@ document.getElementById("journal-form").addEventListener("submit", (event) => {
   const submitter = event.submitter;
   if (submitter && submitter.value === "write") {
     game.addJournal(document.getElementById("journal-entry").value);
+    persistHaven();
     render(game.snapshot());
     if (game.crisisPrompt) {
       game.crisisPrompt = false;

@@ -1,12 +1,12 @@
 {
   "first_steps": {
     "title": "Finding Solid Ground",
-    "description": "Arrive, practice one grounding skill, and write one honest sentence.",
+    "description": "Arrive in Safe Haven, practice one grounding skill, and write one honest sentence.",
     "auto_start": true,
     "steps": [
       {
         "id": "arrive",
-        "text": "Arrive at the Safe Haven and notice how your body feels.",
+        "text": "Arrive in Safe Haven and notice how the town feels.",
         "advance_on": {"action": "visit", "target": "safe_haven"}
       },
       {
@@ -21,6 +21,24 @@
       }
     ],
     "rewards": {"mood": 10, "resilience": 5, "awareness": 10}
+  },
+  "safe_haven_welcome": {
+    "title": "Welcome to Safe Haven",
+    "description": "Learn the town at your own pace: walk the road, then talk with Alex if you want.",
+    "auto_start": true,
+    "steps": [
+      {
+        "id": "walk",
+        "text": "Walk the cobbled road into Safe Haven.",
+        "advance_on": {"action": "walk", "target": "safe_haven"}
+      },
+      {
+        "id": "talk_alex",
+        "text": "Talk with Alex near the lit cottage, or keep walking if you would rather wait.",
+        "advance_on": {"action": "talk", "target": "alex"}
+      }
+    ],
+    "rewards": {"mood": 4, "awareness": 4}
   },
   "garden_presence": {
     "title": "A Bench in the Garden",

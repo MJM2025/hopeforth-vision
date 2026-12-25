@@ -19,3 +19,10 @@ export async function readBody(req) {
 export function methodNotAllowed(res) {
   send(res, 405, { ok: false, error: "That account action is not available." });
 }
+
+export function crossSiteWrite(req) {
+  if (req.method === "GET" || req.method === "HEAD") return false;
+  const site = String(req.headers?.["sec-fetch-site"] || "");
+  if (!site) return false;
+  return site !== "same-origin" && site !== "none";
+}

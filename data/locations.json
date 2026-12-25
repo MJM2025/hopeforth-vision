@@ -1,7 +1,7 @@
 {
   "safe_haven": {
     "name": "Safe Haven",
-    "description": "A quiet, warm room with soft light. A comfortable chair and a journal sit nearby. This place feels safe.",
+    "description": "Safe Haven is the home town: a cobbled road, stone cottages, warm windows, and a garden gate at first light. You can stop, rest, or leave whenever you want.",
     "aliases": ["haven", "safe haven", "home"],
     "exits": ["garden", "library", "community_kitchen"],
     "characters": ["alex"]

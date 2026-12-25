@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#032a36" />
-    <title>Hopeforth 3D town</title>
+    <title>Safe Haven · Hopeforth</title>
     <meta
       name="description"
-      content="A walkable 3D concept of Hopeforth town. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+      content="Safe Haven is the home town of Hopeforth. First quests and the tutorial happen here. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
     />
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/town.css" />
   </head>
   <body class="town-body">
-    <a class="skip" href="#town-canvas">Skip to town</a>
+    <a class="skip" href="#town-canvas">Skip to Safe Haven</a>
     <header class="banner" role="banner">
       <div class="banner-brand">
         <img src="brand/hopeforth-mark.jpg" alt="" width="36" height="40" />
@@ -26,23 +26,67 @@
       </p>
     </header>
     <main class="town-shell">
-      <canvas id="town-canvas" tabindex="0" aria-label="Walkable Hopeforth town"></canvas>
+      <canvas id="town-canvas" tabindex="0" aria-label="Walkable Safe Haven, the home town"></canvas>
       <section class="town-hud panel">
         <p class="brand-word">HOPEFORTH</p>
-        <h1>Town concept</h1>
-        <p class="muted">Walk the cobbled road from the garden gate toward the mist. This is a 3D concept of the town, not the playable game.</p>
+        <h1>Safe Haven</h1>
+        <p class="lede">This is the home town. The first quests and the tutorial happen on this road.</p>
+        <img class="town-reference" src="brand/town-reference.jpg" alt="Safe Haven: a cobbled road, stone cottages, lamps, and a garden gate at sunrise" width="1280" height="720" />
+        <p id="haven-welcome" class="muted">Arriving at the garden gate…</p>
         <p id="town-place" class="town-place">Garden gate</p>
         <p id="town-note" class="muted">The road starts at the iron gate, with the stone cottage on the right.</p>
+
+        <section class="haven-card" aria-labelledby="tutorial-heading">
+          <h2 id="tutorial-heading">Tutorial</h2>
+          <ol id="tutorial-steps" class="haven-steps"></ol>
+          <p id="tutorial-now" class="town-place"></p>
+          <div class="haven-actions">
+            <button type="button" id="notice-btn" class="primary">Notice the town</button>
+            <button type="button" id="talk-btn">Talk with Alex</button>
+            <button type="button" id="ground-btn">Practice grounding</button>
+            <button type="button" id="journal-btn">Write in the journal</button>
+          </div>
+        </section>
+
+        <section class="haven-card" aria-labelledby="quest-heading">
+          <h2 id="quest-heading">First quests</h2>
+          <div id="quest-list"></div>
+        </section>
+
+        <section id="ground-panel" class="haven-card hidden" aria-labelledby="ground-heading">
+          <h2 id="ground-heading">5-4-3-2-1 grounding</h2>
+          <p>Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, and 1 you taste. This is optional. You can stop at any time.</p>
+          <p class="muted">Look at the road, the lamps, and the warm windows if you want a place to start.</p>
+          <button type="button" id="ground-done" class="primary">I practiced this</button>
+        </section>
+
+        <section id="journal-panel" class="haven-card hidden" aria-labelledby="journal-heading">
+          <h2 id="journal-heading">Journal</h2>
+          <label for="journal-entry">One honest sentence about this moment</label>
+          <textarea id="journal-entry" rows="3" maxlength="400"></textarea>
+          <button type="button" id="journal-save" class="primary">Save the sentence</button>
+          <p id="journal-status" class="muted"></p>
+        </section>
+
+        <section id="dialogue-panel" class="haven-card hidden" aria-live="polite">
+          <h2 id="dialogue-speaker">Alex</h2>
+          <p id="dialogue-text"></p>
+          <div id="dialogue-choices" class="haven-actions"></div>
+        </section>
+
+        <section class="haven-card" aria-labelledby="places-heading">
+          <h2 id="places-heading">Places from Safe Haven</h2>
+          <p class="muted">Later quests wait in these places. You can come back to Safe Haven whenever you want.</p>
+          <div id="place-links" class="haven-actions"></div>
+        </section>
+
+        <p id="haven-log" class="haven-log muted" aria-live="polite"></p>
         <p class="brand-links">
-          <a href="./">Back to the game</a>
+          <a href="./">Start screen</a>
           <a href="brand.html">Brand</a>
           <a href="community.html">Discord</a>
         </p>
-        <details>
-          <summary>Town reference</summary>
-          <img src="brand/town-reference.jpg" alt="Reference view of Hopeforth town at sunrise" width="1280" height="720" />
-        </details>
-        <p class="muted how-to">Drag to look. Walk with WASD, arrow keys, or the pad. On a phone, use the pad and drag the view.</p>
+        <p class="muted how-to">Drag to look. Walk with WASD, arrow keys, or the pad. Alex waits by the lit cottage.</p>
       </section>
       <div class="town-pad" aria-label="Walk controls">
         <button type="button" data-walk="forward">Ahead</button>
@@ -50,9 +94,10 @@
         <button type="button" data-walk="back">Back</button>
         <button type="button" data-walk="right">Right</button>
       </div>
-      <p id="town-error" class="error hidden">This browser could not start the 3D town.</p>
+      <p id="town-error" class="error hidden">Safe Haven could not start. Refresh the page, or return to the start screen.</p>
     </main>
     <script type="module" src="js/town3d.js"></script>
+    <script type="module" src="js/haven.js"></script>
     <script>
       window.addEventListener("error", function () {
         var error = document.getElementById("town-error");

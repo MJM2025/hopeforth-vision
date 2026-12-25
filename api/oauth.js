@@ -1,6 +1,6 @@
 import { providerList, startOAuth, finishOAuthCallback, mockOAuthPage } from "./_lib/oauth.js";
-import { finishPlayerName, unlinkProvider, userFromRequest, listLinks } from "./_lib/accounts.js";
-import { methodNotAllowed, readBody, send } from "./_lib/http.js";
+import { ensureSessionSecret, finishPlayerName, unlinkProvider, userFromRequest, listLinks } from "./_lib/accounts.js";
+import { crossSiteWrite, methodNotAllowed, readBody, send } from "./_lib/http.js";
 
 const ACTIONS = {
   "/api/providers": "providers",
@@ -21,7 +21,9 @@ function actionOf(req) {
 
 export default async function handler(req, res) {
   const action = actionOf(req);
+  if (crossSiteWrite(req)) return send(res, 403, { ok: false, error: "That request did not come from this site." });
   try {
+    await ensureSessionSecret();
     if (action === "providers") {
       if (req.method !== "GET") return methodNotAllowed(res);
       return send(res, 200, { ok: true, providers: providerList() });

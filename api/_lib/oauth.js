@@ -105,7 +105,7 @@ const PROVIDERS = {
 };
 
 function mockEnabled() {
-  return process.env.HOPEFORTH_OAUTH_MOCK === "1" && !process.env.VERCEL;
+  return process.env.HOPEFORTH_OAUTH_MOCK === "1" && !process.env.VERCEL && !process.env.CURSOR_APP_ID;
 }
 
 export function providerList() {

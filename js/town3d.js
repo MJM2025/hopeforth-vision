@@ -6,15 +6,17 @@ const noteEl = document.getElementById("town-note");
 const errorEl = document.getElementById("town-error");
 
 const places = [
-  { name: "Garden gate", note: "The iron gate opens onto the cobbled road.", x: 3.4, z: 10.5 },
-  { name: "Safe Haven", note: "A warm stone cottage. The windows are lit, and nobody hurries you inside.", x: 5.2, z: 4.2 },
-  { name: "Lantern Library", note: "A lamp marks the library door farther down the lane.", x: -4.6, z: -2.5 },
-  { name: "Community Kitchen", note: "A shared kitchen sits where the road bends toward the square.", x: 4.8, z: -8.4 },
-  { name: "Quiet Garden", note: "A walled garden with a bench, just off the path.", x: -5.4, z: 6.2 },
-  { name: "Riverside Path", note: "The lane slips left toward water and smooth stones.", x: -7.2, z: -14 },
-  { name: "Open Workshop", note: "Tools and cedar wait in the workshop by the lower houses.", x: 5.4, z: -16.5 },
-  { name: "Hill Overlook", note: "The road climbs toward the mist and the far hills.", x: 0.2, z: -24 },
+  { name: "Garden gate", note: "The iron gate opens onto the cobbled road.", x: 0.2, z: 12.4 },
+  { name: "Quiet Garden", note: "A walled garden with a bench, just off the path.", x: -0.4, z: 7.2 },
+  { name: "Safe Haven", note: "A warm stone cottage. The windows are lit, and nobody hurries you inside.", x: 0.3, z: 4.4 },
+  { name: "Lantern Library", note: "A lamp marks the library door farther down the lane.", x: -0.2, z: -2.2 },
+  { name: "Community Kitchen", note: "A shared kitchen sits where the road bends toward the square.", x: 0.4, z: -8.2 },
+  { name: "Riverside Path", note: "The lane slips left toward water and smooth stones.", x: -0.6, z: -13.6 },
+  { name: "Open Workshop", note: "Tools and cedar wait in the workshop by the lower houses.", x: 0.3, z: -16.8 },
+  { name: "Hill Overlook", note: "The road climbs toward the mist and the far hills.", x: 0.1, z: -23.5 },
 ];
+
+const blockers = [];
 
 const keys = new Set();
 const walk = { forward: false, back: false, left: false, right: false };
@@ -84,7 +86,13 @@ function cottage(options) {
   group.add(light);
   group.position.set(options.x, 0, options.z);
   group.rotation.y = options.rot || 0;
+  const reach = Math.max(options.w, options.d) * 0.62;
+  blockers.push({ x: options.x, z: options.z, radius: reach });
   return group;
+}
+
+function blocked(x, z) {
+  return blockers.some((blocker) => Math.hypot(blocker.x - x, blocker.z - z) < blocker.radius);
 }
 
 function lamp(x, z) {
@@ -224,6 +232,7 @@ function buildWorld(scene) {
   scene.add(flowers(5.1, 7.4, "#d7c4ef"));
   scene.add(flowers(4.6, 3.2, "#f4efe4"));
   scene.add(flowers(-4.8, 6.4, "#efe6c8"));
+  scene.add(person(1.7, 4.6));
 
   for (let i = 0; i < 7; i += 1) {
     const hill = new THREE.Mesh(
@@ -234,6 +243,18 @@ function buildWorld(scene) {
     hill.scale.y = 0.38;
     scene.add(hill);
   }
+}
+
+function person(x, z) {
+  const group = new THREE.Group();
+  addBox(group, 0.42, 0.7, 0.28, stoneMaterial("#1d5a52"), 0, 1.05, 0);
+  addBox(group, 0.36, 0.55, 0.22, stoneMaterial("#3d4654"), 0, 0.42, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), stoneMaterial("#e2c2a4"));
+  head.position.y = 1.55;
+  head.castShadow = true;
+  group.add(head);
+  group.position.set(x, 0, z);
+  return group;
 }
 
 function nearestPlace(x, z) {
@@ -275,8 +296,10 @@ function start() {
     const width = canvas.clientWidth || window.innerWidth;
     const height = canvas.clientHeight || window.innerHeight;
     renderer.setSize(width, height, false);
+    renderer.setViewport(0, 0, width, height);
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
   }
 
   function look(dx, dy) {
@@ -300,6 +323,8 @@ function start() {
   canvas.addEventListener("pointercancel", () => { dragging = false; });
 
   window.addEventListener("keydown", (event) => {
+    const tag = event.target && event.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     keys.add(event.key.toLowerCase());
   });
   window.addEventListener("keyup", (event) => {
@@ -316,10 +341,11 @@ function start() {
   });
 
   window.addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(canvas);
   resize();
-  requestAnimationFrame(resize);
 
   let last = performance.now();
+  let lastSignal = "";
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -332,8 +358,10 @@ function start() {
     if (keys.has("d") || keys.has("arrowright") || walk.right) strafe += 1;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
-    player.x += (-sin * step + cos * strafe) * speed * dt;
-    player.z += (-cos * step - sin * strafe) * speed * dt;
+    const nextX = player.x + (-sin * step + cos * strafe) * speed * dt;
+    const nextZ = player.z + (-cos * step - sin * strafe) * speed * dt;
+    if (!blocked(nextX, player.z)) player.x = nextX;
+    if (!blocked(player.x, nextZ)) player.z = nextZ;
     player.x = Math.max(-11, Math.min(11, player.x));
     player.z = Math.max(-28, Math.min(15, player.z));
 
@@ -345,6 +373,15 @@ function start() {
     const place = nearestPlace(player.x, player.z);
     if (placeEl) placeEl.textContent = place.name;
     if (noteEl) noteEl.textContent = place.note;
+    const nearAlex = Math.hypot(player.x - 1.7, player.z - 4.6) < 4.2;
+    const walked = Math.hypot(player.x - 0.1, player.z - 14.2) > 2.4;
+    const signal = `${place.name}|${nearAlex}|${walked}`;
+    if (signal !== lastSignal) {
+      lastSignal = signal;
+      window.dispatchEvent(new CustomEvent("hopeforth-town", {
+        detail: { place: place.name, nearAlex, walked, x: player.x, z: player.z },
+      }));
+    }
 
     renderer.render(scene, camera);
     requestAnimationFrame(frame);

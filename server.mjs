@@ -8,6 +8,8 @@ import me from "./api/me.js";
 import daily from "./api/daily.js";
 import saves from "./api/saves.js";
 import oauth from "./api/oauth.js";
+import { ensureSessionSecret } from "./api/_lib/accounts.js";
+import { crossSiteWrite, send } from "./api/_lib/http.js";
 
 const port = Number(process.env.PORT || 4174);
 const root = process.cwd();
@@ -46,6 +48,11 @@ function safeFile(urlPath) {
 createServer(async (req, res) => {
   const path = (req.url || "/").split("?")[0];
   if (routes[path]) {
+    if (crossSiteWrite(req)) {
+      send(res, 403, { ok: false, error: "That request did not come from this site." });
+      return;
+    }
+    await ensureSessionSecret();
     await routes[path](req, res);
     return;
   }

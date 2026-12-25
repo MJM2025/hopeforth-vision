@@ -16,11 +16,39 @@ const DAILY_REWARDS = [
   { mood: 6, energy: 12, awareness: 3, label: "A full week of returns" },
 ];
 
+let cachedSessionSecret = "";
+
+function publishedApp() {
+  return Boolean(process.env.VERCEL || process.env.CURSOR_APP_ID);
+}
+
 function sessionSecret() {
-  const secret = process.env.SESSION_SECRET?.trim();
+  const secret = process.env.SESSION_SECRET?.trim() || cachedSessionSecret;
   if (secret) return secret;
-  if (process.env.VERCEL) throw new Error("Online accounts need SESSION_SECRET on the Vercel project.");
+  if (publishedApp()) throw new Error("Online accounts are not ready yet.");
   return "hopeforth-local-session";
+}
+
+export async function ensureSessionSecret() {
+  if (process.env.SESSION_SECRET?.trim() || cachedSessionSecret) return;
+  if (!publishedApp()) return;
+  const store = await getStore();
+  const rows = await store.query("select value from app_secrets where name = $1", ["session"]);
+  if (rows[0]?.value) {
+    cachedSessionSecret = rows[0].value;
+    return;
+  }
+  const value = randomBytes(32).toString("hex");
+  try {
+    await store.query(
+      "insert into app_secrets (name, value) values ($1, $2)",
+      ["session", value]
+    );
+  } catch {
+    // Another request stored the secret first.
+  }
+  const saved = await store.query("select value from app_secrets where name = $1", ["session"]);
+  cachedSessionSecret = saved[0]?.value || value;
 }
 
 function normalizeEmail(email) {
@@ -132,7 +160,7 @@ function readCookie(req, name) {
 }
 
 export function sessionCookie(token, req) {
-  const secure = Boolean(req.headers?.["x-forwarded-proto"] === "https" || process.env.VERCEL);
+  const secure = Boolean(req.headers?.["x-forwarded-proto"] === "https" || process.env.VERCEL || process.env.CURSOR_APP_ID);
   const parts = [
     `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
     "Path=/",
@@ -145,7 +173,7 @@ export function sessionCookie(token, req) {
 }
 
 export function clearSessionCookie(req) {
-  const secure = Boolean(req.headers?.["x-forwarded-proto"] === "https" || process.env.VERCEL);
+  const secure = Boolean(req.headers?.["x-forwarded-proto"] === "https" || process.env.VERCEL || process.env.CURSOR_APP_ID);
   const parts = [`${SESSION_COOKIE}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
   if (secure) parts.push("Secure");
   return parts.join("; ");

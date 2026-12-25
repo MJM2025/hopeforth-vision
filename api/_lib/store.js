@@ -41,6 +41,10 @@ const SCHEMA = [
     user_id text not null default '',
     expires_at text not null
   )`,
+  `create table if not exists app_secrets (
+    name text primary key,
+    value text not null
+  )`,
 ];
 
 let ready;
@@ -66,8 +70,8 @@ async function openStore() {
     };
   }
 
-  if (process.env.VERCEL) {
-    throw new Error("Online accounts need DATABASE_URL on the Vercel project.");
+  if (process.env.VERCEL || process.env.CURSOR_APP_ID) {
+    throw new Error("Online accounts need DATABASE_URL.");
   }
 
   const file = sqlitePath();

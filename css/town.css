@@ -1,35 +1,66 @@
-.town-body { overflow: hidden; }
+.town-body {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 .town-shell {
   position: relative;
   width: 100%;
   margin: 0;
-  height: calc(100vh - 92px);
+  flex: 1;
+  min-height: 0;
 }
 #town-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
-  background: #1a3034;
+  background: #d7c4a2;
 }
 .town-hud {
   position: absolute;
   left: 16px;
   top: 16px;
-  width: min(340px, calc(100% - 32px));
-  max-height: calc(100% - 120px);
+  width: min(380px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
   overflow: auto;
+  z-index: 2;
 }
 .town-hud h1 { margin-bottom: 6px; }
+.town-hud h2 { font-size: 1rem; margin-bottom: 8px; }
 .town-place {
   margin: 10px 0 4px;
   font-weight: 700;
 }
-.town-hud img {
+.town-reference {
   width: 100%;
   height: auto;
   border-radius: 10px;
+  margin: 8px 0;
+}
+.haven-card {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.haven-steps {
+  margin: 0 0 8px 1.1rem;
+  padding: 0;
+}
+.haven-steps li { margin: 4px 0; }
+.haven-steps li.done { color: var(--muted); text-decoration: line-through; }
+.haven-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
+}
+.haven-log {
+  white-space: pre-wrap;
+  margin-top: 10px;
 }
 .town-pad {
   position: absolute;
@@ -38,6 +69,7 @@
   display: grid;
   grid-template-columns: 72px 72px;
   gap: 8px;
+  z-index: 3;
 }
 .town-pad button {
   min-height: 48px;
@@ -50,12 +82,26 @@
   background: #f7f1e4;
   padding: 8px 12px;
   border-radius: 10px;
+  z-index: 4;
 }
 @media (max-width: 720px) {
-  .town-shell { height: calc(100vh - 118px); }
   .town-hud {
-    top: auto;
-    bottom: 118px;
-    max-height: 38%;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 46%;
+    padding: 10px 12px;
+  }
+  .town-hud h1 { font-size: 1.15rem; }
+  .town-hud .lede,
+  .town-hud .how-to,
+  .town-reference { display: none; }
+  .town-pad {
+    left: 50%;
+    right: auto;
+    bottom: 10px;
+    transform: translateX(-50%);
+    grid-template-columns: 68px 68px;
   }
 }
