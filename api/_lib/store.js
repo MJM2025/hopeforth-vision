@@ -26,6 +26,21 @@ const SCHEMA = [
     updated_at text not null,
     primary key (user_id, name)
   )`,
+  `create table if not exists identities (
+    provider text not null,
+    provider_user_id text not null,
+    user_id text not null,
+    email text not null default '',
+    created_at text not null,
+    primary key (provider, provider_user_id)
+  )`,
+  `create table if not exists oauth_states (
+    id text primary key,
+    provider text not null,
+    mode text not null,
+    user_id text not null default '',
+    expires_at text not null
+  )`,
 ];
 
 let ready;

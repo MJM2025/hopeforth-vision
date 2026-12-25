@@ -31,7 +31,7 @@
         </p>
         <section class="login-box" aria-labelledby="login-heading">
           <h2 id="login-heading">Player account</h2>
-          <p class="muted">Create an online account with an email, a password, and the player name used in the game. Logged-in saves and daily rewards follow that account.</p>
+          <p class="muted">Use a Hopeforth email and password, or continue with Google, Facebook, Epic Games, Apple, or Discord. The same account keeps saves and daily rewards on each device.</p>
           <form id="login-form">
             <label for="login-email">Email</label>
             <input id="login-email" type="email" maxlength="120" autocomplete="email" />
@@ -44,6 +44,20 @@
               <button type="submit" value="create">Create account</button>
             </div>
           </form>
+          <div id="provider-login" class="provider-box">
+            <p class="muted">Or continue with</p>
+            <div id="provider-buttons" class="provider-list"></div>
+          </div>
+          <form id="finish-form" class="hidden">
+            <p class="muted">Choose the player name used in town.</p>
+            <label for="finish-name">Player name</label>
+            <input id="finish-name" maxlength="40" autocomplete="nickname" placeholder="Traveler" />
+            <button type="submit" class="primary">Save player name and continue</button>
+          </form>
+          <div id="linked-box" class="provider-box hidden">
+            <p class="muted">Linked sign-in. These open the same saves and daily reward.</p>
+            <div id="linked-list" class="provider-list"></div>
+          </div>
           <p id="login-status" class="muted">Playing as a guest. Guest saves stay in this browser.</p>
           <div id="daily-start" class="daily-box hidden">
             <p id="daily-start-status"></p>

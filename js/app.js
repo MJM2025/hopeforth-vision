@@ -4,10 +4,13 @@ import {
   createAccount,
   currentSession,
   dailyStatus,
+  finishAccountName,
+  loadProviders,
   loginAccount,
   logoutAccount,
   refreshRemoteSaves,
   restoreSession,
+  unlinkProvider,
 } from "./accounts.js";
 import {
   INTERIORS,
@@ -60,6 +63,97 @@ function showLoginError(message) {
   error.classList.toggle("hidden", !message);
 }
 
+const PROVIDER_LABELS = {
+  google: "Google",
+  facebook: "Facebook",
+  epic: "Epic Games",
+  apple: "Apple",
+  discord: "Discord",
+  mock: "Test sign-in",
+};
+
+let providers = [];
+let lastSessionKey = "";
+
+function startProvider(provider, mode) {
+  const url = new URL("/api/oauth-start", window.location.origin);
+  url.searchParams.set("provider", provider);
+  url.searchParams.set("mode", mode);
+  window.location.assign(url.pathname + url.search);
+}
+
+function renderProviderButtons() {
+  const box = document.getElementById("provider-buttons");
+  if (!box) return;
+  box.innerHTML = "";
+  providers.forEach((provider) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = provider.button;
+    button.addEventListener("click", () => startProvider(provider.id, "login"));
+    box.append(button);
+  });
+}
+
+function renderLinkedSignIns(session) {
+  const list = document.getElementById("linked-list");
+  if (!list) return;
+  list.innerHTML = "";
+  const linked = new Set((session.links || []).map((link) => link.provider));
+  if (session.hasPassword) {
+    const row = document.createElement("div");
+    row.className = "provider-row";
+    row.textContent = "Hopeforth email · connected";
+    list.append(row);
+  }
+  providers.filter((provider) => provider.id !== "mock" || linked.has("mock")).forEach((provider) => {
+    const row = document.createElement("div");
+    row.className = "provider-row";
+    const label = document.createElement("span");
+    const isLinked = linked.has(provider.id);
+    label.textContent = `${PROVIDER_LABELS[provider.id] || provider.label} · ${isLinked ? "connected" : "not linked"}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    const canUnlink = isLinked && (session.hasPassword || linked.size > 1);
+    button.textContent = isLinked ? "Unlink" : "Link";
+    button.hidden = isLinked && !canUnlink;
+    button.addEventListener("click", async () => {
+      if (!isLinked) {
+        startProvider(provider.id, "link");
+        return;
+      }
+      const result = await unlinkProvider(provider.id);
+      if (!result.ok) {
+        showLoginError(result.error);
+        return;
+      }
+      showLoginError("");
+      refreshLoginUi();
+    });
+    row.append(label, button);
+    list.append(row);
+  });
+}
+
+function showLoginReturnMessage() {
+  const params = new URLSearchParams(window.location.search);
+  const login = params.get("login");
+  if (!login) return;
+  if (login === "error") showLoginError(params.get("message") || "That sign-in did not finish.");
+  if (login === "conflict") {
+    const provider = params.get("provider") || "That";
+    const email = params.get("email") || "that email";
+    showLoginError(`${provider} matches the Hopeforth account for ${email}. Log in with the Hopeforth password, then link ${provider}.`);
+  }
+  if (login === "linked") showLoginError("");
+  params.delete("login");
+  params.delete("message");
+  params.delete("provider");
+  params.delete("email");
+  const next = `${window.location.pathname}${params.toString() ? `?${params}` : ""}`;
+  window.history.replaceState({}, "", next);
+}
+
 function refreshLoginUi() {
   const session = currentSession();
   const status = dailyStatus();
@@ -67,11 +161,29 @@ function refreshLoginUi() {
   const dailyStart = document.getElementById("daily-start");
   const logoutBtn = document.getElementById("logout-btn");
   const dailyPanel = document.getElementById("daily-panel");
+  const loginForm = document.getElementById("login-form");
+  const providerLogin = document.getElementById("provider-login");
+  const finishForm = document.getElementById("finish-form");
+  const linkedBox = document.getElementById("linked-box");
+  const needsName = Boolean(session && session.needsPlayerName);
   logoutBtn.classList.toggle("hidden", !session);
-  dailyStart.classList.toggle("hidden", !session);
+  dailyStart.classList.toggle("hidden", !session || needsName);
+  loginForm.classList.toggle("hidden", Boolean(session));
+  providerLogin.classList.toggle("hidden", Boolean(session));
+  finishForm.classList.toggle("hidden", !needsName);
+  linkedBox.classList.toggle("hidden", !session || needsName);
   if (dailyPanel) dailyPanel.classList.toggle("hidden", !session || !playing);
+  if (session && !needsName) renderLinkedSignIns(session);
+  const nameField = document.getElementById("player-name");
+  const sessionKey = session ? `${session.email}:${session.displayName}` : "";
+  if (nameField && sessionKey !== lastSessionKey) {
+    nameField.value = session && !needsName ? session.displayName : "";
+    lastSessionKey = sessionKey;
+  }
   if (!session) {
     loginStatus.textContent = "Playing as a guest. Guest saves stay in this browser.";
+  } else if (needsName) {
+    loginStatus.textContent = "Signed in. Save a player name to finish this account.";
   } else {
     loginStatus.textContent = `Logged in as ${session.displayName}. Saves for this account are stored online.`;
     const rewardText = status.claimed
@@ -86,8 +198,6 @@ function refreshLoginUi() {
       document.getElementById("daily-claim").disabled = status.claimed;
       document.getElementById("daily-claim").textContent = claimLabel;
     }
-    const nameField = document.getElementById("player-name");
-    if (nameField && !nameField.value) nameField.value = session.displayName;
   }
   const names = fillSaveSelect(startLoad, true);
   startSaves.classList.toggle("hidden", names.length === 0);
@@ -442,7 +552,10 @@ async function boot() {
   try {
     const content = await loadContent();
     game = new Game(content);
+    providers = await loadProviders();
+    renderProviderButtons();
     await restoreSession();
+    showLoginReturnMessage();
     refreshLoginUi();
   } catch (error) {
     loadError.textContent = `The game could not load its story files. ${error.message}`;
@@ -454,6 +567,10 @@ startForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!game) return;
   const session = currentSession();
+  if (session && session.needsPlayerName) {
+    showLoginError("Save a player name before you begin.");
+    return;
+  }
   const name = document.getElementById("player-name").value || (session && session.displayName) || "";
   const saveName = startLoad.value;
   startScreen.classList.add("hidden");
@@ -483,6 +600,17 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
     return;
   }
   document.getElementById("login-password").value = "";
+  showLoginError("");
+  refreshLoginUi();
+});
+
+document.getElementById("finish-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const result = await finishAccountName(document.getElementById("finish-name").value);
+  if (!result.ok) {
+    showLoginError(result.error);
+    return;
+  }
   showLoginError("");
   refreshLoginUi();
 });

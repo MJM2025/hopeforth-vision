@@ -5,7 +5,7 @@ A supportive, fictional top-down RPG about emotional awareness, coping skills, a
 **This is not therapy**, diagnosis, or a substitute for professional mental health care.  
 If you are in crisis, contact local emergency services or a crisis line (for example **988** in the United States).
 
-The playable site is a browser game. Guest saves stay in the visitor’s browser. An online player account uses email, password, and a player name, and can keep saves and daily rewards with that account.
+The playable site is a browser game. Guest saves stay in the visitor’s browser. An online player account uses email, password, and a player name, and can keep saves and daily rewards with that account. The start screen can also continue with Google, Facebook, Epic Games, Apple, or Discord once those sign-ins are connected on the Hopeforth Vercel project.
 
 ## Play locally
 
@@ -26,6 +26,8 @@ A journal entry can begin a personal story chapter based on the words in that en
 
 Creating an account requires an email, a password, and a player name. After login, a player can claim one daily reward per day. Guest play still works without an account.
 
+A Hopeforth email and password open the Hopeforth account. They do not sign in to Google, Facebook, Epic Games, Apple, or Discord. Those buttons send the player to that company, then link the result to one Hopeforth account. A first social sign-in asks for a player name. If that email already belongs to a Hopeforth account, the player logs in with the Hopeforth password and then links the other sign-in.
+
 Asset paths are relative, so the same files work at `/` and under `/hopeforth-vision/`.
 
 ## Vercel
@@ -42,6 +44,18 @@ This repo is ready as a static site. Do not add a framework preset.
 | Node.js version | 22 or newer |
 
 Vercel should serve `index.html`, `css/`, `js/`, `data/`, and the account routes in `api/`. Set `DATABASE_URL` and `SESSION_SECRET` on the Hopeforth Vercel project before players can create online accounts.
+
+Provider buttons stay on the login screen even before a provider is connected. Until its secrets are set, that button says the sign-in is not connected yet. Connect only the Hopeforth project, not the MJRPro shop:
+
+| Provider | Environment variables |
+| --- | --- |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Facebook | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` |
+| Epic Games | `EPIC_CLIENT_ID`, `EPIC_CLIENT_SECRET` |
+| Discord | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` |
+| Apple | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` |
+
+Each provider’s redirect URL is `https://www.hopeforth.online/api/oauth-callback`. Request only an account id and email. Do not request friends, posts, or contacts.
 
 `index.html` loads Vercel Speed Insights from `/_vercel/speed-insights/script.js`. That route is provided by the Vercel deployment. Local serving does not include it. The Next.js `<SpeedInsights />` component is not used, because this site is static HTML.
 

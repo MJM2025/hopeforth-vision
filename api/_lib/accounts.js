@@ -70,12 +70,39 @@ function yesterdayStamp(date = new Date()) {
   return todayStamp(previous);
 }
 
-function publicUser(row) {
+function publicUser(row, links = []) {
+  const playerName = row.player_name || "";
   return {
     email: row.email,
-    playerName: row.player_name,
-    displayName: row.player_name,
+    playerName,
+    displayName: playerName || "Traveler",
+    needsPlayerName: !playerName,
+    hasPassword: !String(row.password_hash || "").startsWith("social$"),
+    links,
   };
+}
+
+export async function listLinks(userId) {
+  const store = await getStore();
+  const rows = await store.query(
+    "select provider, email from identities where user_id = $1 order by provider",
+    [userId]
+  );
+  return rows.map((row) => ({ provider: row.provider, email: row.email || "" }));
+}
+
+export async function findUserByEmail(email) {
+  const store = await getStore();
+  const rows = await store.query("select * from users where email = $1", [normalizeEmail(email)]);
+  return rows[0] || null;
+}
+
+export async function createSessionForUser(userId) {
+  return createSession(userId);
+}
+
+async function publicAccount(row) {
+  return publicUser(row, await listLinks(row.id));
 }
 
 function dailyFromUser(row) {
@@ -164,7 +191,7 @@ export async function registerAccount(body) {
   );
   const token = await createSession(id);
   const user = (await store.query("select * from users where id = $1", [id]))[0];
-  return { ok: true, token, user: publicUser(user), daily: dailyFromUser(user) };
+  return { ok: true, token, user: await publicAccount(user), daily: dailyFromUser(user) };
 }
 
 export async function loginAccount(body) {
@@ -174,11 +201,44 @@ export async function loginAccount(body) {
   const store = await getStore();
   const rows = await store.query("select * from users where email = $1", [email]);
   const user = rows[0];
+  if (user && String(user.password_hash || "").startsWith("social$")) {
+    return { ok: false, status: 401, error: "This account uses a linked sign-in. Continue with that sign-in instead." };
+  }
   if (!user || !(await passwordMatches(password, user.password_hash))) {
     return { ok: false, status: 401, error: "That email or password does not match an account." };
   }
   const token = await createSession(user.id);
-  return { ok: true, token, user: publicUser(user), daily: dailyFromUser(user) };
+  return { ok: true, token, user: await publicAccount(user), daily: dailyFromUser(user) };
+}
+
+export async function finishPlayerName(req, playerName) {
+  const user = await userFromRequest(req);
+  if (!user) return { ok: false, status: 401, error: "Log in to finish this account." };
+  const name = String(playerName || "").trim();
+  if (name.length < 1 || name.length > 40) {
+    return { ok: false, status: 400, error: "Enter the player name for this account." };
+  }
+  const store = await getStore();
+  await store.query("update users set player_name = $1 where id = $2", [name, user.id]);
+  const updated = (await store.query("select * from users where id = $1", [user.id]))[0];
+  return { ok: true, user: await publicAccount(updated), daily: dailyFromUser(updated) };
+}
+
+export async function unlinkProvider(req, provider) {
+  const user = await userFromRequest(req);
+  if (!user) return { ok: false, status: 401, error: "Log in to change linked sign-ins." };
+  const links = await listLinks(user.id);
+  const hasPassword = !String(user.password_hash || "").startsWith("social$");
+  if (!hasPassword && links.length <= 1) {
+    return { ok: false, status: 409, error: "Keep at least one sign-in on this account." };
+  }
+  if (!links.some((link) => link.provider === provider)) {
+    return { ok: false, status: 404, error: "That sign-in is not linked to this account." };
+  }
+  const store = await getStore();
+  await store.query("delete from identities where user_id = $1 and provider = $2", [user.id, provider]);
+  const updated = (await store.query("select * from users where id = $1", [user.id]))[0];
+  return { ok: true, user: await publicAccount(updated), daily: dailyFromUser(updated) };
 }
 
 export async function logoutAccount(req) {
@@ -191,7 +251,7 @@ export async function logoutAccount(req) {
 export async function accountState(req) {
   const user = await userFromRequest(req);
   if (!user) return { ok: true, user: null, daily: null };
-  return { ok: true, user: publicUser(user), daily: dailyFromUser(user) };
+  return { ok: true, user: await publicAccount(user), daily: dailyFromUser(user) };
 }
 
 export async function claimDaily(req) {

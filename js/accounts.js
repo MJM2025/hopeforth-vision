@@ -20,7 +20,14 @@ async function api(path, options = {}) {
 
 function remember(body) {
   session = body.user
-    ? { email: body.user.email, playerName: body.user.playerName, displayName: body.user.playerName }
+    ? {
+        email: body.user.email,
+        playerName: body.user.playerName,
+        displayName: body.user.displayName || body.user.playerName || "Traveler",
+        needsPlayerName: Boolean(body.user.needsPlayerName),
+        hasPassword: body.user.hasPassword !== false,
+        links: body.user.links || [],
+      }
     : null;
   daily = body.daily || null;
 }
@@ -89,6 +96,32 @@ export async function loginAccount(email, password) {
   if (!result.ok) return result;
   remember(result);
   await refreshRemoteSaves();
+  return { ok: true, session, daily };
+}
+
+export async function loadProviders() {
+  const result = await api("/api/providers");
+  return result.ok ? result.providers || [] : [];
+}
+
+export async function finishAccountName(playerName) {
+  const result = await api("/api/oauth-finish", {
+    method: "POST",
+    body: JSON.stringify({ playerName }),
+  });
+  if (!result.ok) return result;
+  remember(result);
+  await refreshRemoteSaves();
+  return { ok: true, session, daily };
+}
+
+export async function unlinkProvider(provider) {
+  const result = await api("/api/links", {
+    method: "POST",
+    body: JSON.stringify({ action: "unlink", provider }),
+  });
+  if (!result.ok) return result;
+  remember(result);
   return { ok: true, session, daily };
 }
 

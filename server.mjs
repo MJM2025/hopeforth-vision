@@ -7,6 +7,12 @@ import logout from "./api/logout.js";
 import me from "./api/me.js";
 import daily from "./api/daily.js";
 import saves from "./api/saves.js";
+import providers from "./api/providers.js";
+import oauthStart from "./api/oauth-start.js";
+import oauthCallback from "./api/oauth-callback.js";
+import oauthMock from "./api/oauth-mock.js";
+import oauthFinish from "./api/oauth-finish.js";
+import links from "./api/links.js";
 
 const port = Number(process.env.PORT || 4174);
 const root = process.cwd();
@@ -17,6 +23,12 @@ const routes = {
   "/api/me": me,
   "/api/daily": daily,
   "/api/saves": saves,
+  "/api/providers": providers,
+  "/api/oauth-start": oauthStart,
+  "/api/oauth-callback": oauthCallback,
+  "/api/oauth-mock": oauthMock,
+  "/api/oauth-finish": oauthFinish,
+  "/api/links": links,
 };
 
 const types = {
