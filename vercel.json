@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/providers", "destination": "/api/oauth?action=providers" },
+    { "source": "/api/oauth-start", "destination": "/api/oauth?action=start" },
+    { "source": "/api/oauth-callback", "destination": "/api/oauth?action=callback" },
+    { "source": "/api/oauth-mock", "destination": "/api/oauth?action=mock" },
+    { "source": "/api/oauth-finish", "destination": "/api/oauth?action=finish" },
+    { "source": "/api/links", "destination": "/api/oauth?action=links" }
+  ]
 }
