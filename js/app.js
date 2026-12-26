@@ -19,6 +19,7 @@ import {
   spawnPose,
 } from "./maps.js";
 import { cameraFor, drawWorld } from "./render.js";
+import { artUrl, placeArtFor, portraitForSpeaker } from "./art.js";
 
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -39,6 +40,9 @@ const talkBtn = document.getElementById("talk-btn");
 const dialogueOverlay = document.getElementById("dialogue-overlay");
 const dialogueSpeaker = document.getElementById("dialogue-speaker");
 const dialogueText = document.getElementById("dialogue-text");
+const dialoguePortrait = document.getElementById("dialogue-portrait");
+const placeArt = document.getElementById("place-art");
+const placeArtImage = document.getElementById("place-art-image");
 
 const journalDialog = document.getElementById("journal-dialog");
 const techniquesDialog = document.getElementById("techniques-dialog");
@@ -199,6 +203,7 @@ function render(snapshot) {
     : "Guest play. Create an account on the start screen to keep an online save.";
   refreshLoginUi();
   document.getElementById("location-name").textContent = snapshot.location.name || "Unknown place";
+  updatePlaceArt(snapshot.scene);
 
   pathButtons.innerHTML = "";
   if (snapshot.scene === "town") {
@@ -248,10 +253,12 @@ function render(snapshot) {
     dialogueOverlay.classList.remove("hidden");
     dialogueSpeaker.textContent = snapshot.dialogue.speaker;
     dialogueText.textContent = snapshot.dialogue.text;
+    updateDialoguePortrait(snapshot.dialogue.speaker);
   } else {
     dialogueOverlay.classList.add("hidden");
     dialogueSpeaker.textContent = "";
     dialogueText.textContent = "";
+    updateDialoguePortrait("");
   }
   if (game.dialogue.currentDialogue && choices.length) {
     choiceRow.classList.remove("hidden");
@@ -273,6 +280,32 @@ function render(snapshot) {
   const prompt = currentPrompt();
   promptEl.textContent = prompt;
   lastPrompt = prompt;
+}
+
+function updatePlaceArt(sceneId) {
+  const art = placeArtFor(sceneId);
+  if (!art) {
+    placeArt.classList.add("hidden");
+    placeArtImage.removeAttribute("src");
+    placeArtImage.alt = "";
+    return;
+  }
+  placeArt.classList.remove("hidden");
+  placeArtImage.src = artUrl(art.src);
+  placeArtImage.alt = art.alt;
+}
+
+function updateDialoguePortrait(speaker) {
+  const portrait = portraitForSpeaker(speaker);
+  if (!portrait) {
+    dialoguePortrait.classList.add("hidden");
+    dialoguePortrait.removeAttribute("src");
+    dialoguePortrait.alt = "";
+    return;
+  }
+  dialoguePortrait.classList.remove("hidden");
+  dialoguePortrait.src = artUrl(portrait.src);
+  dialoguePortrait.alt = portrait.alt;
 }
 
 function runCommand(command) {

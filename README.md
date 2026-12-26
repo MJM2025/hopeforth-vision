@@ -26,6 +26,8 @@ A journal entry can begin a personal story chapter based on the words in that en
 
 Creating an account requires an email, a password, and a player name. After login, a player can claim one daily reward per day. Guest play still works without an account.
 
+The title screen shows the Hopeforth village art. Safe Haven, the town path, and Quiet Garden show matching place paintings. Talking with a character shows that person's portrait.
+
 Asset paths are relative, so the same files work at `/` and under `/hopeforth-vision/`.
 
 ## Vercel
@@ -73,9 +75,11 @@ index.html          browser game
 css/style.css
 js/engine.js        game rules ported from the Python version
 js/app.js           walking, touch controls, dialogue, and page UI
+js/art.js           title, place, and portrait image paths
 js/maps.js          town and location maps
 js/render.js        canvas drawing
 js/paths.js         relative asset URLs for subpath hosting
+assets/             title, place, and portrait paintings
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
 godot/              Godot 4 third-person scene

@@ -64,9 +64,11 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── js/
 │   ├── engine.js           # player, world, dialogue, quests, saves
 │   ├── app.js              # walking, touch, dialogue, buttons
+│   ├── art.js              # title, place, and portrait image paths
 │   ├── maps.js             # town and location maps
 │   ├── render.js           # canvas drawing
 │   └── paths.js            # relative URLs for /hopeforth-vision/
+├── assets/                 # title, place, and portrait paintings
 ├── data/
 │   ├── locations.json
 │   ├── characters.json
