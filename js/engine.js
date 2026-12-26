@@ -140,7 +140,7 @@ export class World {
       return [
         "You are on the quiet paths of Hopeforth. Lanterns, gardens, and open doors wait nearby.",
         `Places you can walk to: ${names.join(", ")}.`,
-        "Walk with the arrow keys, WASD, or the touch pad. Step into a doorway to enter.",
+        "Walk with the arrow keys, WASD, or the touch pad. Drag to look. Stand at a doorway and press E to enter.",
       ].join("\n");
     }
     const loc = this.locations[this.currentLocation] || {};
@@ -533,7 +533,7 @@ export class Game {
     this.quests = new QuestLog(this.player, this.questDefs);
     this.dialogue = new DialogueEngine(this.player, this.world, this.quests, this.dialogues);
     this.log = [];
-    this.pose = { scene: "safe_haven", x: 240, y: 272, facing: "up" };
+    this.pose = { scene: "town", x: 0, y: 0, z: 12.2, yaw: 0, cameraYaw: 0, pitch: -0.28, facing: "up" };
     this.crisisPrompt = false;
   }
 
@@ -548,7 +548,7 @@ export class Game {
     if ("quests" in resume) this.quests.loadState(resume.quests || {});
     this.dialogue = new DialogueEngine(this.player, this.world, this.quests, this.dialogues);
     if (resume.pose) this.pose = { ...this.pose, ...resume.pose };
-    else this.pose = { scene: this.world.scene, x: this.pose.x, y: this.pose.y, facing: this.pose.facing || "up" };
+    else this.pose = { scene: this.world.scene, x: this.pose.x, y: this.pose.y, z: this.pose.z, yaw: this.pose.yaw || 0, cameraYaw: this.pose.cameraYaw || 0, pitch: this.pose.pitch ?? -0.28, facing: this.pose.facing || "up" };
   }
 
   push(text) {
@@ -559,14 +559,11 @@ export class Game {
     this.player = new Player((name || "").trim() || "Traveler");
     this.bindSession();
     this.log = [];
-    this.world.enterLocation("safe_haven");
-    this.pose = { scene: "safe_haven", x: 240, y: 272, facing: "up" };
-    this.player.markVisited(this.world.currentLocation);
-    const notices = this.quests.noteAction("visit", this.world.currentLocation);
+    this.world.enterTown();
+    this.pose = { scene: "town", x: 0, y: 0, z: 12.2, yaw: 0, cameraYaw: 0, pitch: -0.28, facing: "up" };
     this.push(`Welcome, ${this.player.name}.`);
     this.push(this.world.describe());
-    notices.forEach((notice) => this.push(notice));
-    this.push("Walk with arrow keys, WASD, or the touch pad. Step through the door to visit the town. Stand near someone and press E or Talk.");
+    this.push("Walk Hopeforth Town with arrow keys, WASD, or the touch pad. Drag or use Look to turn the camera. Stand near a doorway or a person and press E or Talk.");
     this.push("Buttons and typed commands still work. Help lists everything. Crisis shows support resources.");
     this.push("Journal entries can begin a personal story chapter.");
     return this.snapshot();
@@ -647,7 +644,11 @@ export class Game {
     this.pose = {
       scene: pose.scene || this.world.scene,
       x: Number(pose.x),
-      y: Number(pose.y),
+      y: Number(pose.y || 0),
+      z: Number(pose.z || 0),
+      yaw: Number(pose.yaw || 0),
+      cameraYaw: Number(pose.cameraYaw ?? pose.yaw ?? 0),
+      pitch: Number(pose.pitch ?? -0.28),
       facing: pose.facing || "down",
     };
     this.world.scene = this.pose.scene;
@@ -904,6 +905,7 @@ export function helpText() {
     "  1 / 2 / 3 ...     – Choose a dialogue option",
     "  quest / quests    – Check quest progress",
     "  walk              – Arrow keys, WASD, or the touch pad",
+    "  look              – Drag the view, or use Look / Q and R",
     "  E / Talk          – Speak with someone nearby, or use a door",
     "  go <location>     – Enter a place (e.g. go garden)",
     "  save              – Save the game",

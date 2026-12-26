@@ -5,21 +5,6 @@ export const TITLE_ART = {
   alt: "Hopeforth village at golden hour, with the town name in the sky",
 };
 
-export const PLACE_ART = {
-  town: {
-    src: "assets/bg-town-path.jpg",
-    alt: "Cobblestone town path through Hopeforth at golden hour",
-  },
-  safe_haven: {
-    src: "assets/bg-safe-haven.jpg",
-    alt: "Safe Haven: a warm cottage room with a chair, journal, and village view",
-  },
-  garden: {
-    src: "assets/bg-quiet-garden.jpg",
-    alt: "Quiet Garden: a bench under a tree, stone walls, and the village beyond",
-  },
-};
-
 export const PORTRAITS = {
   alex: { src: "assets/portrait-alex.jpg", alt: "Portrait of Alex" },
   mira: { src: "assets/portrait-mira.jpg", alt: "Portrait of Mira" },
@@ -33,10 +18,6 @@ export const PORTRAITS = {
 
 export function artUrl(relativePath) {
   return assetUrl(relativePath);
-}
-
-export function placeArtFor(sceneId) {
-  return PLACE_ART[sceneId] || null;
 }
 
 export function portraitForSpeaker(speaker) {
