@@ -1,0 +1,82 @@
+{
+  "alex": {
+    "name": "Alex",
+    "description": "A calm, observant person who is good at listening without pushing.",
+    "location": "safe_haven",
+    "dialogue": "alex_first_meeting",
+    "later_dialogue": "alex_check_in",
+    "later_relationship": 12,
+    "later_flag": "met_alex",
+    "aliases": []
+  },
+  "mira": {
+    "name": "Mira",
+    "description": "A gentle gardener who notices small sensory details and never rushes a feeling.",
+    "location": "garden",
+    "dialogue": "mira_anxiety",
+    "later_dialogue": "mira_later",
+    "later_relationship": 12,
+    "later_flag": "met_mira",
+    "aliases": []
+  },
+  "rowan": {
+    "name": "Rowan",
+    "description": "Direct and kind, Rowan treats a clear no as a form of care.",
+    "location": "community_kitchen",
+    "dialogue": "rowan_boundaries",
+    "later_dialogue": "rowan_later",
+    "later_relationship": 12,
+    "later_flag": "met_rowan",
+    "aliases": []
+  },
+  "soren": {
+    "name": "Soren",
+    "description": "Warm, slightly wry, and practiced at offering kindness without pretending things are fine.",
+    "location": "overlook",
+    "dialogue": "soren_self_compassion",
+    "later_dialogue": "soren_later",
+    "later_relationship": 12,
+    "later_flag": "met_soren",
+    "aliases": []
+  },
+  "jun": {
+    "name": "Jun",
+    "description": "Thoughtful and precise, Jun helps you notice the inner critic without arguing with it.",
+    "location": "library",
+    "dialogue": "jun_inner_critic",
+    "later_dialogue": "jun_later",
+    "later_relationship": 12,
+    "later_flag": "met_jun",
+    "aliases": []
+  },
+  "elena": {
+    "name": "Elena",
+    "description": "Quiet and steady, Elena makes room for grief without hurrying it toward a lesson.",
+    "location": "riverside",
+    "dialogue": "elena_grief",
+    "later_dialogue": "elena_later",
+    "later_relationship": 12,
+    "later_flag": "met_elena",
+    "aliases": []
+  },
+  "kai": {
+    "name": "Kai",
+    "description": "Practical and unhurried, Kai treats pacing as a skill rather than a failure.",
+    "location": "workshop",
+    "dialogue": "kai_pacing",
+    "later_dialogue": "kai_later",
+    "later_relationship": 12,
+    "later_flag": "met_kai",
+    "aliases": []
+  },
+  "jordan": {
+    "name": "Jordan",
+    "description": "Direct but kind. Helps people notice when they're overextending themselves.",
+    "location": "community_kitchen",
+    "dialogue": "jordan_boundaries",
+    "later_dialogue": "jordan_later",
+    "later_relationship": 12,
+    "later_flag": "met_jordan",
+    "aliases": []
+  }
+}
