@@ -1,0 +1,85 @@
+{
+  "techniques": [
+    {
+      "id": "grounding_5_4_3_2_1",
+      "name": "5-4-3-2-1 Grounding",
+      "description": "Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.",
+      "moodBoost": 8,
+      "energyCost": 5,
+      "prompt": "What are 5 things you can see right now?",
+      "note": "Some people use this to return attention to the present. It is optional."
+    },
+    {
+      "id": "thought_record",
+      "name": "Thought Record (CBT-style)",
+      "description": "Identify a difficult thought and look at evidence for and against it.",
+      "moodBoost": 12,
+      "energyCost": 10,
+      "prompt": "What difficult thought is present? What evidence supports or challenges it?",
+      "note": "This is a reflection exercise, not a diagnosis or a required belief change."
+    },
+    {
+      "id": "breathing_box",
+      "name": "Box Breathing",
+      "description": "Inhale 4, hold 4, exhale 4, hold 4.",
+      "moodBoost": 6,
+      "energyCost": 3,
+      "prompt": "Let's do three rounds of box breathing.",
+      "note": "If holding the breath feels uncomfortable, you can simply breathe slowly instead."
+    },
+    {
+      "id": "self_compassion",
+      "name": "Self-Compassion Break",
+      "description": "Acknowledge the difficulty and offer yourself kindness.",
+      "moodBoost": 10,
+      "energyCost": 5,
+      "prompt": "This is a moment of suffering. May I be kind to myself in this moment.",
+      "note": "Kindness can be quiet. You do not have to feel better immediately."
+    },
+    {
+      "id": "name_the_feeling",
+      "name": "Name the Feeling",
+      "description": "Put a simple word to what is here, without arguing with it.",
+      "moodBoost": 5,
+      "energyCost": 3,
+      "prompt": "If this feeling had a plain name, what might it be?",
+      "note": "Naming is optional. 'I don't know yet' is also a complete answer."
+    },
+    {
+      "id": "leaves_on_a_stream",
+      "name": "Leaves on a Stream",
+      "description": "Picture thoughts as leaves drifting by, without needing to chase or stop them.",
+      "moodBoost": 7,
+      "energyCost": 6,
+      "prompt": "Notice one thought, set it on a leaf, and let the stream carry it.",
+      "note": "This is an ACT-inspired noticing practice. You do not have to like the thought."
+    },
+    {
+      "id": "body_scan",
+      "name": "Gentle Body Scan",
+      "description": "Move attention slowly through the body and notice sensation without fixing it.",
+      "moodBoost": 6,
+      "energyCost": 6,
+      "prompt": "Start at the feet or wherever feels easiest. What do you notice?",
+      "note": "Skip any area that feels too much. Stopping is allowed."
+    },
+    {
+      "id": "values_pause",
+      "name": "Values Pause",
+      "description": "Ask what matters in this next small step, even if the feeling stays.",
+      "moodBoost": 7,
+      "energyCost": 5,
+      "prompt": "What kind of person do you want to be in the next hour?",
+      "note": "Values are directions, not grades. A small step counts."
+    },
+    {
+      "id": "paced_breathing",
+      "name": "Paced Breathing",
+      "description": "Breathe a little slower than usual, with a longer exhale if that feels okay.",
+      "moodBoost": 6,
+      "energyCost": 3,
+      "prompt": "Inhale gently... and let the exhale be a little longer.",
+      "note": "Use a pace that feels comfortable. There is no perfect count."
+    }
+  ]
+}

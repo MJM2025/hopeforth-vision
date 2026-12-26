@@ -25,7 +25,7 @@ The live site is a **static browser game**:
 
 The same story content also runs as a Python terminal game in `cli/`.
 
-The browser game needs **no compile step**, **no npm install**, and **no database**.
+The browser game needs **no compile step**. Online accounts need Node, the `pg` package, and a database on the live site.
 
 ---
 
@@ -58,6 +58,7 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── BUILD_GUIDE.md          # this guide
 ├── README.md
 ├── vercel.json
+├── middleware.js           # serve the shop on MJRPro hosts
 ├── package.json            # optional local serve script only
 ├── css/style.css
 ├── js/
@@ -109,10 +110,11 @@ Do **not** open `index.html` as a `file://` URL. The game loads `data/*.json` wi
 From the repository root:
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm start
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173).
+Open [http://127.0.0.1:4174](http://127.0.0.1:4174).
 
 Optional equivalent:
 
@@ -120,7 +122,7 @@ Optional equivalent:
 npm start
 ```
 
-`package.json` has no dependencies. `npm start` only runs the Python static server.
+`npm start` runs `server.mjs`, which serves the game and `/api` account routes. Local accounts use `.data/hopeforth.sqlite`.
 
 Stop the server with `Ctrl+C`.
 
@@ -259,6 +261,8 @@ The prompt text is shown for you to consider. The game does not require a typed 
 2. Practice `grounding_5_4_3_2_1`
 3. Write one journal sentence
 
+A later journal entry can also start a personal story chapter. The chapter quotes a short excerpt of that entry, then asks the player to visit the matching place, talk with the person there, and write one more sentence. If an entry looks like a crisis, the game shows crisis resources and does not turn that entry into a quest. Journal text is not sent to a server.
+
 Other quests start from conversation:
 
 | Quest id | Title | How it begins |
@@ -290,7 +294,7 @@ Mood changes from techniques, rest, `hard moment`, dialogue, and quest rewards a
 
 ## 13. Browser saves
 
-Saves stay on the current browser and device.
+Guest saves stay in the current browser under `hopeforth-vision-saves`. An online account requires an email, a password of at least 8 characters, and a player name. Logged-in saves and daily rewards are stored with that account. The daily reward day is counted in UTC.
 
 | Action | Result |
 | --- | --- |
@@ -315,7 +319,9 @@ A save payload looks like this:
   "flags": ["met_alex", "met_mira"],
   "visited": ["safe_haven", "garden"],
   "current_location": "garden",
-  "quests": { "active": {} }
+  "quests": { "active": {} },
+  "storyChapter": 1,
+  "storyQuests": {}
 }
 ```
 
@@ -400,7 +406,7 @@ printf '%s\n' \
 
 ## 16. Vercel settings
 
-This is a static site. Vercel does not need to install packages or run a build.
+The game pages stay static. Account routes in `api/` run as Vercel serverless functions.
 
 | Setting | Value |
 | --- | --- |
@@ -408,10 +414,12 @@ This is a static site. Vercel does not need to install packages or run a build.
 | Root Directory | repository root (`.`) |
 | Build Command | empty |
 | Output Directory | empty, or `.` |
-| Install Command | empty |
-| Environment variables | none |
+| Install Command | default |
+| Environment variables | `DATABASE_URL` and `SESSION_SECRET` |
 
-`vercel.json` only turns on clean URLs. `index.html` is the entry page.
+`vercel.json` turns on clean URLs. `index.html` is the entry page. The Hopeforth game belongs on `hopeforth.online`. `mjrpro.com` is a separate MJRPro shop. If the `mjrpro` Vercel project is still linked to this repository, `middleware.js` serves the shop on those hosts so `mjrpro.com` stays on the shop.
+
+Speed Insights is the HTML snippet in `index.html`, not the Next.js component. After deploy, Vercel serves `/_vercel/speed-insights/script.js` and collects visits at `/_vercel/speed-insights/vitals`. Leave the install and build commands empty.
 
 Do not set the root directory to `cli/`. That folder is the terminal game, not the website.
 
@@ -476,7 +484,8 @@ Then open the page and confirm:
 ## 20. Quick start card
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm start
 ```
 
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173), enter a name, then: walk to Alex → Talk → Quiet Garden → Save.

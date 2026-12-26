@@ -1,4 +1,6 @@
 import { assetUrl } from "./paths.js";
+import { currentSession, GUEST_SAVE_KEY, readRemoteSaves, takePendingReward, writeRemoteSave } from "./accounts.js";
+import { buildStoryQuest, isStoryQuestId, looksLikeCrisis } from "./story.js";
 
 const DIALOGUE_MAP = {
   alex: "alex_first_meeting",
@@ -11,7 +13,9 @@ const DIALOGUE_MAP = {
   kai: "kai_pacing",
 };
 
-const SAVE_KEY = "hopeforth-vision-saves";
+function saveKey() {
+  return GUEST_SAVE_KEY;
+}
 
 function clamp(value, min = 0, max = 100) {
   return Math.max(min, Math.min(max, value));
@@ -34,6 +38,8 @@ export class Player {
     this.active_techniques = [];
     this.flags = [];
     this.visited = [];
+    this.storyQuests = {};
+    this.storyChapter = 0;
   }
 
   adjustMood(amount, reason = "") {
@@ -86,6 +92,8 @@ export class Player {
       active_techniques: [...this.active_techniques],
       flags: [...this.flags],
       visited: [...this.visited],
+      storyQuests: clone(this.storyQuests || {}),
+      storyChapter: Number(this.storyChapter || 0),
     };
   }
 
@@ -101,6 +109,8 @@ export class Player {
     player.active_techniques = [...(data.active_techniques || [])];
     player.flags = [...(data.flags || [])];
     player.visited = [...(data.visited || [])];
+    player.storyQuests = clone(data.storyQuests || {});
+    player.storyChapter = Number(data.storyChapter || 0);
     return player;
   }
 }
@@ -202,9 +212,15 @@ export class World {
 export class QuestLog {
   constructor(player, definitions) {
     this.player = player;
-    this.definitions = definitions || {};
+    this.definitions = { ...(definitions || {}), ...(player.storyQuests || {}) };
     this.active = {};
     this.autostart();
+  }
+
+  rememberStoryQuest(questId, quest) {
+    this.player.storyQuests = this.player.storyQuests || {};
+    this.player.storyQuests[questId] = quest;
+    this.definitions[questId] = quest;
   }
 
   autostart() {
@@ -480,8 +496,9 @@ export function useTechnique(player, techniques, techniqueId) {
 }
 
 export function readSaves() {
+  if (currentSession()) return readRemoteSaves();
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(saveKey());
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -490,7 +507,7 @@ export function readSaves() {
 }
 
 export function writeSaves(saves) {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(saves));
+  localStorage.setItem(saveKey(), JSON.stringify(saves));
 }
 
 export function listSaveNames() {
@@ -517,6 +534,7 @@ export class Game {
     this.dialogue = new DialogueEngine(this.player, this.world, this.quests, this.dialogues);
     this.log = [];
     this.pose = { scene: "safe_haven", x: 240, y: 272, facing: "up" };
+    this.crisisPrompt = false;
   }
 
   bindSession() {
@@ -550,7 +568,51 @@ export class Game {
     notices.forEach((notice) => this.push(notice));
     this.push("Walk with arrow keys, WASD, or the touch pad. Step through the door to visit the town. Stand near someone and press E or Talk.");
     this.push("Buttons and typed commands still work. Help lists everything. Crisis shows support resources.");
+    this.push("Journal entries can begin a personal story chapter.");
     return this.snapshot();
+  }
+
+  async applyPendingDailyReward() {
+    const reward = await takePendingReward();
+    if (!reward) return;
+    if (reward.mood) this.player.adjustMood(Number(reward.mood), reward.label || "Daily reward");
+    if (reward.energy) this.player.adjustEnergy(Number(reward.energy));
+    if (reward.awareness) this.player.adjustAwareness(Number(reward.awareness));
+    this.push(`Daily reward: ${reward.label || "Welcome back"}. Day ${reward.streak || 1}.`);
+  }
+
+  activeStoryQuestId() {
+    return Object.keys(this.quests.active).find((questId) => isStoryQuestId(questId)) || null;
+  }
+
+  considerJournalStory(text, completedBefore) {
+    if (looksLikeCrisis(text)) {
+      this.crisisPrompt = true;
+      this.push("If you are in crisis, this game cannot help in an emergency.");
+      this.push("Contact local emergency services or a crisis line (e.g. 988 in the US).");
+      this.push("This journal line was saved in this browser and was not turned into a quest.");
+      return;
+    }
+    const completedNow = this.player.completed_quests.filter((questId) => isStoryQuestId(questId));
+    if (completedNow.length > completedBefore) {
+      this.push("That journal sentence closed this story chapter. Write again when you want the next one.");
+      return;
+    }
+    const activeId = this.activeStoryQuestId();
+    if (activeId) {
+      const step = this.quests.currentStepText(activeId);
+      if (step) this.push(`Your story continues: ${step}`);
+      return;
+    }
+    const chapter = Number(this.player.storyChapter || 0) + 1;
+    const built = buildStoryQuest(chapter, text, this.player.name);
+    this.player.storyChapter = chapter;
+    this.quests.rememberStoryQuest(built.id, built.quest);
+    const started = this.quests.start(built.id);
+    if (started) this.push(started);
+    this.push(built.quest.description);
+    const step = this.quests.currentStepText(built.id);
+    if (step) this.push(step);
   }
 
   snapshot() {
@@ -688,6 +750,10 @@ export class Game {
       this.push(this.quests.summary());
       return this.snapshot();
     }
+    if (cmd === "daily") {
+      this.push("Use the daily reward button after you log in. Rewards stay with that online account.");
+      return this.snapshot();
+    }
     if (cmd === "go town" || cmd === "leave" || cmd === "exit town") {
       return this.visitTown();
     }
@@ -766,11 +832,15 @@ export class Game {
     this.player.journal.push(text);
     this.player.adjustAwareness(2);
     this.push("Written.");
-    this.quests.noteAction("journal").forEach((notice) => this.push(notice));
+    const completedBefore = this.player.completed_quests.filter((questId) => isStoryQuestId(questId)).length;
+    if (!looksLikeCrisis(text)) {
+      this.quests.noteAction("journal").forEach((notice) => this.push(notice));
+    }
+    this.considerJournalStory(text, completedBefore);
     return this.snapshot();
   }
 
-  save(filename) {
+  async save(filename) {
     const name = safeSaveName(filename);
     const payload = {
       ...this.player.toDict(),
@@ -779,6 +849,15 @@ export class Game {
       pose: { ...this.pose, scene: this.world.scene },
       quests: this.quests.toDict(),
     };
+    if (currentSession()) {
+      const result = await writeRemoteSave(name, payload);
+      if (!result.ok) {
+        this.push(result.error || "The account save could not be stored.");
+        return this.snapshot();
+      }
+      this.push(`Saved ${name} to your online account.`);
+      return this.snapshot();
+    }
     const saves = readSaves();
     saves[name] = payload;
     writeSaves(saves);
@@ -815,7 +894,8 @@ export function helpText() {
     "  look              – Look around",
     "  people            – See who is here",
     "  status            – Show detailed status",
-    "  journal           – Read / write in journal",
+    "  journal           – Read / write in journal; a personal story can follow",
+    "  daily             – Claim a logged-in daily reward",
     "  techniques        – List available techniques",
     "  use <id>          – Practice a technique",
     "  rest              – Rest and recover energy",
@@ -826,8 +906,8 @@ export function helpText() {
     "  walk              – Arrow keys, WASD, or the touch pad",
     "  E / Talk          – Speak with someone nearby, or use a door",
     "  go <location>     – Enter a place (e.g. go garden)",
-    "  save              – Save the game in this browser",
-    "  load              – Load a browser save",
+    "  save              – Save the game",
+    "  load              – Load a save",
     "  saves             – List save files",
     "  crisis            – Show crisis resources",
     "  help              – Show this help",

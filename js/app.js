@@ -1,5 +1,15 @@
 import { Game, listSaveNames, loadContent } from "./engine.js";
 import {
+  claimDailyReward,
+  createAccount,
+  currentSession,
+  dailyStatus,
+  loginAccount,
+  logoutAccount,
+  refreshRemoteSaves,
+  restoreSession,
+} from "./accounts.js";
+import {
   INTERIORS,
   TOWN,
   collides,
@@ -43,6 +53,65 @@ let playing = false;
 let lastTime = 0;
 let doorLockUntil = 0;
 let lastPrompt = "";
+
+function showLoginError(message) {
+  const error = document.getElementById("login-error");
+  error.textContent = message || "";
+  error.classList.toggle("hidden", !message);
+}
+
+function refreshLoginUi() {
+  const session = currentSession();
+  const status = dailyStatus();
+  const loginStatus = document.getElementById("login-status");
+  const dailyStart = document.getElementById("daily-start");
+  const logoutBtn = document.getElementById("logout-btn");
+  const dailyPanel = document.getElementById("daily-panel");
+  logoutBtn.classList.toggle("hidden", !session);
+  dailyStart.classList.toggle("hidden", !session);
+  if (dailyPanel) dailyPanel.classList.toggle("hidden", !session || !playing);
+  if (!session) {
+    loginStatus.textContent = "Playing as a guest. Guest saves stay in this browser.";
+  } else {
+    loginStatus.textContent = `Logged in as ${session.displayName}. Saves for this account are stored online.`;
+    const rewardText = status.claimed
+      ? `Daily reward claimed. Streak: ${status.streak} day${status.streak === 1 ? "" : "s"}.`
+      : `Day ${status.nextStreak} reward ready: ${status.reward.label}.`;
+    document.getElementById("daily-start-status").textContent = rewardText;
+    const claimLabel = status.claimed ? "Claimed for today" : "Claim daily reward";
+    document.getElementById("daily-start-claim").disabled = status.claimed;
+    document.getElementById("daily-start-claim").textContent = claimLabel;
+    if (document.getElementById("daily-status")) {
+      document.getElementById("daily-status").textContent = rewardText;
+      document.getElementById("daily-claim").disabled = status.claimed;
+      document.getElementById("daily-claim").textContent = claimLabel;
+    }
+    const nameField = document.getElementById("player-name");
+    if (nameField && !nameField.value) nameField.value = session.displayName;
+  }
+  const names = fillSaveSelect(startLoad, true);
+  startSaves.classList.toggle("hidden", names.length === 0);
+}
+
+async function claimReward(inGame) {
+  const result = await claimDailyReward();
+  if (!result.ok) {
+    if (inGame && game) {
+      game.push(result.error);
+      render(game.snapshot());
+    } else {
+      showLoginError(result.error);
+    }
+    refreshLoginUi();
+    return;
+  }
+  showLoginError("");
+  if (inGame && game && playing) {
+    await game.applyPendingDailyReward();
+    render(game.snapshot());
+  }
+  refreshLoginUi();
+}
 
 function fillSaveSelect(select, includeEmpty) {
   const names = listSaveNames();
@@ -123,6 +192,12 @@ function render(snapshot) {
   document.getElementById("stat-awareness").textContent = `${player.awareness}/100`;
   const rels = Object.entries(player.relationships).map(([key, value]) => `${key}:${value}`).join(", ") || "none";
   document.getElementById("status-rels").textContent = `Relationships: ${rels}`;
+  const session = currentSession();
+  const status = dailyStatus();
+  document.getElementById("status-login").textContent = session
+    ? `Account: ${session.displayName}${status ? ` · streak ${status.claimed ? status.streak : status.nextStreak - 1}` : ""}`
+    : "Guest play. Create an account on the start screen to keep an online save.";
+  refreshLoginUi();
   document.getElementById("location-name").textContent = snapshot.location.name || "Unknown place";
 
   pathButtons.innerHTML = "";
@@ -367,25 +442,62 @@ async function boot() {
   try {
     const content = await loadContent();
     game = new Game(content);
-    const names = fillSaveSelect(startLoad, true);
-    startSaves.classList.toggle("hidden", names.length === 0);
+    await restoreSession();
+    refreshLoginUi();
   } catch (error) {
     loadError.textContent = `The game could not load its story files. ${error.message}`;
     loadError.classList.remove("hidden");
   }
 }
 
-startForm.addEventListener("submit", (event) => {
+startForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!game) return;
-  const name = document.getElementById("player-name").value;
+  const session = currentSession();
+  const name = document.getElementById("player-name").value || (session && session.displayName) || "";
   const saveName = startLoad.value;
   startScreen.classList.add("hidden");
   gameScreen.classList.remove("hidden");
   if (saveName) game.load(saveName);
   else game.startNew(name);
+  await game.applyPendingDailyReward();
   beginPlay();
+  refreshLoginUi();
 });
+
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+  const playerName = document.getElementById("login-display").value;
+  const creating = event.submitter && event.submitter.value === "create";
+  if (creating && !playerName.trim()) {
+    showLoginError("Enter the player name for this account.");
+    return;
+  }
+  const result = creating
+    ? await createAccount(email, password, playerName)
+    : await loginAccount(email, password);
+  if (!result.ok) {
+    showLoginError(result.error);
+    return;
+  }
+  document.getElementById("login-password").value = "";
+  showLoginError("");
+  refreshLoginUi();
+});
+
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  await logoutAccount();
+  playing = false;
+  gameScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+  showLoginError("");
+  refreshLoginUi();
+});
+
+document.getElementById("daily-start-claim").addEventListener("click", () => claimReward(false));
+document.getElementById("daily-claim").addEventListener("click", () => claimReward(true));
 
 commandForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -408,13 +520,18 @@ document.getElementById("journal-form").addEventListener("submit", (event) => {
   if (submitter && submitter.value === "write") {
     game.addJournal(document.getElementById("journal-entry").value);
     render(game.snapshot());
+    if (game.crisisPrompt) {
+      game.crisisPrompt = false;
+      crisisDialog.showModal();
+    }
   }
 });
 
-document.getElementById("save-form").addEventListener("submit", (event) => {
+document.getElementById("save-form").addEventListener("submit", async (event) => {
   const submitter = event.submitter;
   if (submitter && submitter.value === "save") {
-    game.save(document.getElementById("save-name").value);
+    await game.save(document.getElementById("save-name").value);
+    await refreshRemoteSaves();
     render(game.snapshot());
   }
 });
@@ -425,7 +542,10 @@ document.getElementById("load-form").addEventListener("submit", (event) => {
     const name = document.getElementById("load-name").value;
     if (name) {
       game.load(name);
-      beginPlay();
+      game.applyPendingDailyReward().then(() => {
+        beginPlay();
+        render(game.snapshot());
+      });
     }
   }
 });

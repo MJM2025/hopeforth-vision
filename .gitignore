@@ -4,5 +4,16 @@ __pycache__/
 *.py[cod]
 cli/saves/
 saves/
+.data/
+node_modules/
+.env
 *.log
 godot/.godot/
+unity/Library/
+unity/Temp/
+unity/Obj/
+unity/Logs/
+unity/UserSettings/
+unity/MemoryCaptures/
+unity/*.csproj
+unity/*.sln

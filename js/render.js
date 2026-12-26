@@ -15,93 +15,123 @@ function shade(hex, amount) {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+function drawSnowflake(ctx, x, y, size, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x, y + size);
+  ctx.moveTo(x - size, y);
+  ctx.lineTo(x + size, y);
+  ctx.moveTo(x - size * 0.7, y - size * 0.7);
+  ctx.lineTo(x + size * 0.7, y + size * 0.7);
+  ctx.moveTo(x + size * 0.7, y - size * 0.7);
+  ctx.lineTo(x - size * 0.7, y + size * 0.7);
+  ctx.stroke();
+}
+
 function drawGrass(ctx, x, y, flower) {
-  ctx.fillStyle = flower ? "#8faf72" : "#7ea36a";
+  ctx.fillStyle = flower ? "#e8eef8" : "#d5e0ef";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = flower ? "#d9c56a" : "#6f945c";
-  ctx.fillRect(x + 6, y + 10, 3, 3);
-  ctx.fillRect(x + 20, y + 18, 3, 3);
-  if (flower) {
-    ctx.fillStyle = "#e7b7c4";
-    ctx.fillRect(x + 14, y + 8, 4, 4);
-  }
+  ctx.fillStyle = "#f7fbff";
+  ctx.fillRect(x + 6, y + 10, 2, 2);
+  ctx.fillRect(x + 20, y + 18, 2, 2);
+  if (flower) drawSnowflake(ctx, x + 16, y + 12, 4, "#c81e3a");
 }
 
 function drawPath(ctx, x, y) {
-  ctx.fillStyle = "#d7c09a";
+  ctx.fillStyle = "#c5d0e4";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#c9ae84";
+  ctx.fillStyle = "#aebbd4";
   ctx.fillRect(x + 4, y + 8, 6, 3);
   ctx.fillRect(x + 18, y + 20, 7, 3);
 }
 
 function drawWater(ctx, x, y, time) {
-  ctx.fillStyle = "#5f93a8";
+  ctx.fillStyle = "#7ea7c8";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "rgba(232, 244, 248, 0.45)";
-  const wave = Math.sin(time / 400 + x * 0.05 + y * 0.03) * 3;
+  ctx.fillStyle = "rgba(244, 248, 255, 0.7)";
+  const wave = Math.sin(time / 400 + x * 0.05 + y * 0.03) * 2;
   ctx.fillRect(x + 4, y + 12 + wave, 18, 2);
+  drawSnowflake(ctx, x + 22, y + 8, 3, "rgba(255,255,255,0.8)");
 }
 
 function drawTree(ctx, x, y) {
-  ctx.fillStyle = "#6f945c";
+  ctx.fillStyle = "#d5e0ef";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#6a4a32";
+  ctx.fillStyle = "#5a4034";
   ctx.fillRect(x + 13, y + 18, 6, 12);
-  ctx.fillStyle = "#3f6a3c";
+  ctx.fillStyle = "#1f4d45";
   ctx.beginPath();
-  ctx.arc(x + 16, y + 14, 12, 0, Math.PI * 2);
+  ctx.moveTo(x + 16, y + 4);
+  ctx.lineTo(x + 28, y + 20);
+  ctx.lineTo(x + 4, y + 20);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#56864c";
+  ctx.fillStyle = "#f4f8ff";
   ctx.beginPath();
-  ctx.arc(x + 12, y + 12, 7, 0, Math.PI * 2);
+  ctx.moveTo(x + 16, y + 4);
+  ctx.lineTo(x + 22, y + 12);
+  ctx.lineTo(x + 10, y + 12);
+  ctx.closePath();
   ctx.fill();
 }
 
 function drawHill(ctx, x, y) {
-  ctx.fillStyle = "#b7c48a";
+  ctx.fillStyle = "#c9d6ea";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#a3b274";
+  ctx.fillStyle = "#f7fbff";
   ctx.fillRect(x + 8, y + 14, 12, 4);
 }
 
 function drawFence(ctx, x, y) {
-  ctx.fillStyle = "#8faf72";
+  ctx.fillStyle = "#d5e0ef";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#8a6a42";
+  ctx.fillStyle = "#6a4a58";
   ctx.fillRect(x, y + 12, TILE, 4);
   ctx.fillRect(x + 6, y + 8, 3, 16);
   ctx.fillRect(x + 22, y + 8, 3, 16);
+  ctx.fillStyle = "#f7fbff";
+  ctx.fillRect(x, y + 10, TILE, 2);
 }
 
 function drawBench(ctx, x, y, ground) {
   ctx.fillStyle = ground;
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#8a5a38";
+  ctx.fillStyle = "#6a3040";
   ctx.fillRect(x + 4, y + 14, 24, 6);
   ctx.fillRect(x + 6, y + 20, 3, 6);
   ctx.fillRect(x + 23, y + 20, 3, 6);
+  ctx.fillStyle = "#f7f4ff";
+  ctx.fillRect(x + 4, y + 13, 24, 2);
 }
 
 function drawLantern(ctx, x, y) {
-  ctx.fillStyle = "#d7c09a";
+  ctx.fillStyle = "#c5d0e4";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#4a4036";
+  ctx.fillStyle = "#2a1848";
   ctx.fillRect(x + 14, y + 10, 4, 18);
   ctx.fillStyle = "#f0d27a";
   ctx.fillRect(x + 11, y + 6, 10, 8);
 }
 
-function drawShelf(ctx, x, y) {
-  ctx.fillStyle = "#efe4d2";
+function drawFloor(ctx, x, y) {
+  ctx.fillStyle = "#efe6f6";
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#8a6244";
+  ctx.fillStyle = "#e0d2ee";
+  ctx.fillRect(x, y + 15, TILE, 1);
+  ctx.fillRect(x + 15, y, 1, TILE);
+}
+
+function drawShelf(ctx, x, y) {
+  drawFloor(ctx, x, y);
+  ctx.fillStyle = "#4a3058";
   ctx.fillRect(x + 2, y + 6, 28, 20);
-  ctx.fillStyle = "#c4785a";
+  ctx.fillStyle = "#c81e3a";
   ctx.fillRect(x + 4, y + 8, 6, 16);
-  ctx.fillStyle = "#3f6f62";
+  ctx.fillStyle = "#f4f7ff";
   ctx.fillRect(x + 12, y + 8, 6, 16);
-  ctx.fillStyle = "#6b5a8a";
+  ctx.fillStyle = "#6a4f86";
   ctx.fillRect(x + 20, y + 8, 6, 16);
 }
 
@@ -111,22 +141,31 @@ function drawWall(ctx, x, y, tile, style) {
     ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = shade(style.roof, -18);
     ctx.fillRect(x, y + 24, TILE, 8);
+    ctx.fillStyle = "rgba(244, 248, 255, 0.92)";
+    ctx.fillRect(x, y, TILE, 6);
   } else {
     ctx.fillStyle = style.wall;
     ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = style.trim;
     ctx.fillRect(x, y, TILE, 3);
-    ctx.fillStyle = "#f7f1d8";
+    ctx.fillStyle = "#d7e8ff";
     ctx.fillRect(x + 8, y + 10, 7, 8);
     ctx.fillRect(x + 18, y + 10, 7, 8);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.fillRect(x + 8, y + 10, 7, 2);
+    ctx.fillRect(x + 18, y + 10, 7, 2);
   }
 }
 
 function drawDoor(ctx, x, y, style) {
   ctx.fillStyle = style.wall;
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "#6a432c";
+  ctx.fillStyle = "#3a2038";
   ctx.fillRect(x + 8, y + 6, 16, 26);
+  ctx.fillStyle = "#c81e3a";
+  ctx.fillRect(x + 8, y + 6, 16, 3);
+  ctx.fillStyle = "#f7f4ff";
+  ctx.fillRect(x + 8, y + 9, 16, 2);
   ctx.fillStyle = "#e2c27a";
   ctx.fillRect(x + 20, y + 18, 3, 3);
 }
@@ -141,15 +180,19 @@ function drawTile(ctx, scene, tx, ty, time) {
   const x = tx * TILE;
   const y = ty * TILE;
   const style = LOCATION_STYLE[scene.id] || LOCATION_STYLE[locationForTownTile(scene, tx, ty)] || LOCATION_STYLE.safe_haven;
+  const indoor = scene.id !== "town" && scene.id !== "garden" && scene.id !== "overlook" && scene.id !== "riverside";
 
-  if (tile === ".") drawGrass(ctx, x, y, false);
+  if (tile === ".") {
+    if (indoor) drawFloor(ctx, x, y);
+    else drawGrass(ctx, x, y, false);
+  }
   else if (tile === ",") drawGrass(ctx, x, y, true);
   else if (tile === "=") drawPath(ctx, x, y);
   else if (tile === "~") drawWater(ctx, x, y, time);
   else if (tile === "T" || tile === "#") drawTree(ctx, x, y);
   else if (tile === "^") drawHill(ctx, x, y);
   else if (tile === "F") drawFence(ctx, x, y);
-  else if (tile === "B") drawBench(ctx, x, y, scene.id === "town" || scene.id === "garden" || scene.id === "overlook" || scene.id === "riverside" ? "#8faf72" : "#efe4d2");
+  else if (tile === "B") drawBench(ctx, x, y, scene.id === "town" || scene.id === "garden" || scene.id === "overlook" || scene.id === "riverside" ? "#d5e0ef" : "#efe6f4");
   else if (tile === "L") drawLantern(ctx, x, y);
   else if (tile === "K") drawShelf(ctx, x, y);
   else if (tile === "R" || tile === "H") drawWall(ctx, x, y, tile, style);
@@ -157,24 +200,64 @@ function drawTile(ctx, scene, tx, ty, time) {
   else drawGrass(ctx, x, y, false);
 }
 
-function drawPerson(ctx, x, y, look, facing, label) {
-  ctx.fillStyle = "rgba(44, 38, 31, 0.18)";
+function drawStripes(ctx, x, y, w, h, color) {
+  ctx.save();
   ctx.beginPath();
-  ctx.ellipse(x, y + 12, 9, 4, 0, 0, Math.PI * 2);
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  for (let i = -h; i < w + h; i += 5) {
+    ctx.beginPath();
+    ctx.moveTo(x + i, y);
+    ctx.lineTo(x + i - h, y + h);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPerson(ctx, x, y, look, facing, label) {
+  ctx.fillStyle = "rgba(20, 12, 36, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 13, 10, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = look.cloth;
-  ctx.fillRect(x - 7, y - 2, 14, 14);
+  ctx.fillStyle = "#2a1848";
+  ctx.fillRect(x - 5, y + 10, 4, 4);
+  ctx.fillRect(x + 1, y + 10, 4, 4);
+  ctx.fillStyle = "#f7f4ff";
+  ctx.fillRect(x - 6, y + 12, 5, 2);
+  ctx.fillRect(x + 1, y + 12, 5, 2);
+
+  ctx.fillStyle = look.cloth || "#c81e3a";
+  ctx.fillRect(x - 8, y - 2, 16, 13);
+  drawStripes(ctx, x - 8, y - 2, 16, 13, look.stripe || "#f7f4ff");
+
+  if (look.fur !== false) {
+    ctx.fillStyle = "#f7f4ff";
+    ctx.fillRect(x - 8, y - 3, 16, 3);
+    ctx.fillRect(x - 9, y + 8, 4, 3);
+    ctx.fillRect(x + 5, y + 8, 4, 3);
+  }
+
+  ctx.fillStyle = "#1a1228";
+  ctx.fillRect(x - 8, y + 4, 16, 2);
+  ctx.fillStyle = "#e2c27a";
+  ctx.fillRect(x - 2, y + 4, 4, 2);
+
   ctx.fillStyle = look.skin;
   ctx.beginPath();
   ctx.arc(x, y - 8, 7, 0, Math.PI * 2);
   ctx.fill();
+
   ctx.fillStyle = look.hair;
   ctx.beginPath();
-  ctx.arc(x, y - 11, 7, Math.PI, 0);
+  ctx.ellipse(x, y - 12, 8, 6, 0, Math.PI, 0);
   ctx.fill();
+  ctx.fillRect(x - 8, y - 12, 3, 8);
+  ctx.fillRect(x + 5, y - 12, 3, 8);
 
-  ctx.fillStyle = "#2c261f";
+  ctx.fillStyle = "#1a1228";
   if (facing === "left") ctx.fillRect(x - 5, y - 9, 2, 2);
   else if (facing === "right") ctx.fillRect(x + 3, y - 9, 2, 2);
   else if (facing !== "up") {
@@ -182,14 +265,23 @@ function drawPerson(ctx, x, y, look, facing, label) {
     ctx.fillRect(x + 2, y - 9, 2, 2);
   }
 
+  if (look.glasses && facing !== "up") {
+    ctx.strokeStyle = "#111018";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 5, y - 10, 4, 3);
+    ctx.strokeRect(x + 1, y - 10, 4, 3);
+  }
+
+  drawSnowflake(ctx, x + 5, y + 2, 2, "#f7fbff");
+
   if (label) {
     ctx.font = "12px Palatino, serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255, 250, 243, 0.9)";
+    ctx.fillStyle = "rgba(26, 16, 42, 0.88)";
     const width = ctx.measureText(label).width + 10;
-    ctx.fillRect(x - width / 2, y - 28, width, 14);
-    ctx.fillStyle = "#2c261f";
-    ctx.fillText(label, x, y - 17);
+    ctx.fillRect(x - width / 2, y - 30, width, 14);
+    ctx.fillStyle = "#f7f4ff";
+    ctx.fillText(label, x, y - 19);
   }
 }
 
@@ -197,9 +289,9 @@ function drawSign(ctx, x, y, text) {
   ctx.font = "12px Palatino, serif";
   ctx.textAlign = "center";
   const width = ctx.measureText(text).width + 12;
-  ctx.fillStyle = "rgba(47, 64, 59, 0.88)";
+  ctx.fillStyle = "rgba(42, 24, 72, 0.9)";
   ctx.fillRect(x - width / 2, y, width, 16);
-  ctx.fillStyle = "#f4efe6";
+  ctx.fillStyle = "#f7f4ff";
   ctx.fillText(text, x, y + 12);
 }
 
@@ -209,7 +301,7 @@ export function drawWorld(ctx, view) {
   const width = ctx.canvas.width;
   const height = ctx.canvas.height;
 
-  ctx.fillStyle = pose.scene === "town" ? "#6f945c" : "#5f8454";
+  ctx.fillStyle = pose.scene === "town" ? "#c5d4ea" : "#d5e0ef";
   ctx.fillRect(0, 0, width, height);
   ctx.save();
   ctx.translate(-camera.x, -camera.y);
@@ -237,7 +329,7 @@ export function drawWorld(ctx, view) {
     ctx,
     pose.x,
     pose.y,
-    { cloth: "#d9c4a0", hair: "#4a3428", skin: "#e6c2a0" },
+    { cloth: "#c81e3a", stripe: "#f7f4ff", hair: "#2a1848", skin: "#e6c2a0", fur: true, glasses: false },
     pose.facing,
     null
   );
