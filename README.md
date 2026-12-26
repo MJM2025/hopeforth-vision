@@ -53,7 +53,7 @@ A Unity 7.0 beta project is in `unity/`. It is pinned to **7000.0.0b2**. Open th
 
 ## Godot version
 
-A simple third-person Godot 4 scene lives in `godot/`. Open `godot/project.godot` in Godot 4.3 or newer, then press Play. See `godot/README.md`.
+A third-person Godot 4 RPG lives in `godot/`. Open `godot/project.godot` in Godot 4.3 or newer, then press Play. Walk the town, enter places, talk with the characters, and use techniques, journal, and save. See `godot/README.md`.
 
 ## Terminal version
 
@@ -78,7 +78,7 @@ js/render.js        canvas drawing
 js/paths.js         relative asset URLs for subpath hosting
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
-godot/              Godot 4 third-person scene
+godot/              Godot 4 third-person RPG
 unity/              Unity 7.0 beta project files
 BUILD_GUIDE.md      full local and Vercel guide
 ```

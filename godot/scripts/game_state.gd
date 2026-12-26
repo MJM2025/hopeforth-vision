@@ -4,8 +4,10 @@ signal stats_changed
 signal dialogue_changed
 signal journal_changed
 signal notice(text: String)
+signal location_changed(location_id: String)
 
 const DATA_DIR := "res://data/"
+const SAVE_PATH := "user://hopeforth-saves.json"
 const DIALOGUE_MAP := {
 	"alex": "alex_first_meeting",
 	"jordan": "jordan_boundaries",
@@ -35,7 +37,7 @@ var active_techniques: Array = []
 var flags: Array = []
 var visited: Array = []
 
-var current_location: String = "safe_haven"
+var current_location: String = "town"
 var active_quests: Dictionary = {}
 
 var current_dialogue: String = ""
@@ -68,7 +70,7 @@ func start_game(name: String = "Traveler") -> void:
 	active_techniques = []
 	flags = []
 	visited = []
-	current_location = "safe_haven"
+	current_location = "town"
 	active_quests = {}
 	current_dialogue = ""
 	current_node = ""
@@ -77,9 +79,10 @@ func start_game(name: String = "Traveler") -> void:
 	_autostart_quests()
 	mark_visited(current_location)
 	note_action("visit", current_location)
-	journal.append("Arrived at Safe Haven.")
+	journal.append("Arrived on the Hopeforth town path.")
 	stats_changed.emit()
 	journal_changed.emit()
+	location_changed.emit(current_location)
 
 
 func blocks_movement() -> bool:
@@ -130,6 +133,128 @@ func has_flag(flag: String) -> bool:
 func mark_visited(location_id: String) -> void:
 	if not location_id.is_empty() and not visited.has(location_id):
 		visited.append(location_id)
+
+
+func location_name(location_id: String = "") -> String:
+	var loc_id := location_id if not location_id.is_empty() else current_location
+	if locations.has(loc_id):
+		return str(locations[loc_id].get("name", loc_id))
+	return loc_id
+
+
+func travel_to(location_id: String) -> String:
+	if not locations.has(location_id):
+		return "That path is not open."
+	if location_id == current_location:
+		return "You are already here."
+	current_location = location_id
+	var first_visit := not visited.has(location_id)
+	mark_visited(location_id)
+	note_action("visit", location_id)
+	if first_visit:
+		journal.append("Visited %s." % location_name(location_id))
+		journal_changed.emit()
+	location_changed.emit(current_location)
+	stats_changed.emit()
+	return "You arrive at %s." % location_name(location_id)
+
+
+func save_game(slot: String = "autosave") -> String:
+	var saves := _read_saves()
+	saves[slot] = to_save()
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return "Could not write a save."
+	file.store_string(JSON.stringify(saves, "\t"))
+	file.close()
+	return "Saved."
+
+
+func load_game(slot: String = "autosave") -> String:
+	var saves := _read_saves()
+	if not saves.has(slot):
+		return "No save found."
+	var data = saves[slot]
+	if typeof(data) != TYPE_DICTIONARY:
+		return "Save file is damaged."
+	from_save(data)
+	return "Loaded."
+
+
+func has_save(slot: String = "autosave") -> bool:
+	return _read_saves().has(slot)
+
+
+func to_save() -> Dictionary:
+	return {
+		"name": player_name,
+		"mood": mood,
+		"energy": energy,
+		"resilience": resilience,
+		"awareness": awareness,
+		"relationships": relationships.duplicate(true),
+		"journal": journal.duplicate(),
+		"completed_quests": completed_quests.duplicate(),
+		"active_techniques": active_techniques.duplicate(),
+		"flags": flags.duplicate(),
+		"visited": visited.duplicate(),
+		"current_location": current_location,
+		"quests": {"active": active_quests.duplicate(true)},
+	}
+
+
+func from_save(data: Dictionary) -> void:
+	player_name = str(data.get("name", "Traveler"))
+	mood = clamp_stat(int(data.get("mood", 50)))
+	energy = clamp_stat(int(data.get("energy", 70)))
+	resilience = clamp_stat(int(data.get("resilience", 40)))
+	awareness = clamp_stat(int(data.get("awareness", 30)))
+	relationships = data.get("relationships", {})
+	if typeof(relationships) != TYPE_DICTIONARY:
+		relationships = {}
+	journal = data.get("journal", [])
+	if typeof(journal) != TYPE_ARRAY:
+		journal = []
+	completed_quests = data.get("completed_quests", [])
+	if typeof(completed_quests) != TYPE_ARRAY:
+		completed_quests = []
+	active_techniques = data.get("active_techniques", [])
+	if typeof(active_techniques) != TYPE_ARRAY:
+		active_techniques = []
+	flags = data.get("flags", [])
+	if typeof(flags) != TYPE_ARRAY:
+		flags = []
+	visited = data.get("visited", [])
+	if typeof(visited) != TYPE_ARRAY:
+		visited = []
+	current_location = str(data.get("current_location", "town"))
+	if not locations.has(current_location):
+		current_location = "town"
+	active_quests = {}
+	var quests_block = data.get("quests", {})
+	if typeof(quests_block) == TYPE_DICTIONARY:
+		var active = quests_block.get("active", {})
+		if typeof(active) == TYPE_DICTIONARY:
+			active_quests = active
+	current_dialogue = ""
+	current_node = ""
+	started = true
+	menu_open = false
+	stats_changed.emit()
+	journal_changed.emit()
+	location_changed.emit(current_location)
+
+
+func _read_saves() -> Dictionary:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return {}
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
 
 
 func add_journal(entry: String) -> String:
