@@ -53,6 +53,10 @@ This repository is the Hopeforth Vision game. The live game domain is [https://w
 
 A Unity 7.0 beta project is in `unity/`. It is pinned to **7000.0.0b2**. Open that folder in Unity Hub on your computer. See `unity/README.md` for the exact steps. The Unity Editor was not run while those files were prepared, and the scene was not played here.
 
+## Godot version
+
+A simple third-person Godot 4 scene lives in `godot/`. Open `godot/project.godot` in Godot 4.3 or newer, then press Play. See `godot/README.md`.
+
 ## Terminal version
 
 The original Python command-line game is in `cli/`:
@@ -78,6 +82,7 @@ js/paths.js         relative asset URLs for subpath hosting
 assets/             title, place, and portrait paintings
 data/               locations, characters, dialogues, techniques, quests
 cli/                original terminal game
+godot/              Godot 4 third-person scene
 unity/              Unity 7.0 beta project files
 BUILD_GUIDE.md      full local and Vercel guide
 ```

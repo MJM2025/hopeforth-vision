@@ -8,6 +8,7 @@ saves/
 node_modules/
 .env
 *.log
+godot/.godot/
 unity/Library/
 unity/Temp/
 unity/Obj/
