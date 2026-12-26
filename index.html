@@ -7,10 +7,17 @@
     <title>Hopeforth Vision</title>
     <meta
       name="description"
-      content="A supportive fictional top-down RPG. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+      content="A supportive fictional 3D RPG. Not therapy. If you are in crisis, contact local emergency services or 988 in the US."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./js/vendor/three.module.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to game</a>
@@ -33,8 +40,8 @@
         />
         <h1>Hopeforth Town</h1>
         <p class="lede">
-          Walk a quiet town, visit each place, talk with people who listen, and try optional practices.
-          You can stop, rest, or leave whenever you want.
+          Walk Hopeforth Town in third person, visit each place, talk with people who listen, and try optional practices.
+          You can stop, rest, or leave whenever you want. No download is required.
         </p>
         <section class="login-box" aria-labelledby="login-heading">
           <h2 id="login-heading">Player account</h2>
@@ -71,8 +78,8 @@
           <button type="submit" class="primary">Begin</button>
         </form>
         <p class="muted how-to">
-          Move with arrow keys, WASD, or the touch pad. Step into a doorway to enter a place.
-          Stand near someone and press E or Talk.
+          Move with arrow keys, WASD, or the touch pad. Drag the view, or use Look, to turn the camera.
+          Stand near a doorway or a person and press E or Talk.
         </p>
         <p id="load-error" class="error hidden"></p>
       </section>
@@ -122,11 +129,8 @@
         </aside>
 
         <section class="stage panel">
-          <figure id="place-art" class="place-art hidden">
-            <img id="place-art-image" alt="" width="1280" height="720" />
-          </figure>
           <div class="world-wrap">
-            <canvas id="world-canvas" tabindex="0" aria-label="Hopeforth town map"></canvas>
+            <canvas id="world-canvas" tabindex="0" aria-label="Hopeforth Town 3D view"></canvas>
             <div id="dialogue-overlay" class="dialogue-overlay hidden">
               <div class="dialogue-body">
                 <img id="dialogue-portrait" class="dialogue-portrait hidden" alt="" width="864" height="1152" />
@@ -141,10 +145,14 @@
           </div>
           <div class="touch-bar">
             <div class="dpad" aria-label="Touch movement">
-              <button type="button" class="dpad-btn up" data-dir="up" aria-label="Walk up">▲</button>
+              <button type="button" class="dpad-btn up" data-dir="up" aria-label="Walk forward">▲</button>
               <button type="button" class="dpad-btn left" data-dir="left" aria-label="Walk left">◀</button>
               <button type="button" class="dpad-btn right" data-dir="right" aria-label="Walk right">▶</button>
-              <button type="button" class="dpad-btn down" data-dir="down" aria-label="Walk down">▼</button>
+              <button type="button" class="dpad-btn down" data-dir="down" aria-label="Walk back">▼</button>
+            </div>
+            <div class="look-pad" aria-label="Camera look">
+              <button type="button" class="look-btn" data-look="left" aria-label="Look left">Look ◀</button>
+              <button type="button" class="look-btn" data-look="right" aria-label="Look right">Look ▶</button>
             </div>
             <button type="button" id="talk-btn" class="primary talk-btn">Talk / Enter</button>
           </div>

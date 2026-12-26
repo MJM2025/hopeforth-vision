@@ -2,7 +2,7 @@
   "name": "hopeforth-vision",
   "private": true,
   "type": "module",
-  "description": "Hopeforth Vision top-down browser RPG with online player accounts.",
+  "description": "Hopeforth Vision 3D third-person browser RPG with online player accounts.",
   "scripts": {
     "start": "node server.mjs",
     "serve": "node server.mjs"

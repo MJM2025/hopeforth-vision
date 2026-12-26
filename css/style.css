@@ -164,23 +164,9 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
 }
-.place-art {
-  margin: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #2a1848;
-}
-.place-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
 .world-wrap {
   position: relative;
-  background: #c5d4ea;
+  background: #c99562;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -188,10 +174,12 @@ button:disabled {
 #world-canvas {
   display: block;
   width: 100%;
-  height: auto;
+  height: 420px;
   outline: none;
   touch-action: none;
+  cursor: grab;
 }
+#world-canvas:active { cursor: grabbing; }
 .world-prompt {
   margin: 0;
   padding: 8px 12px;
@@ -258,6 +246,16 @@ button:disabled {
 .dpad-btn.left { grid-column: 1; grid-row: 2; }
 .dpad-btn.right { grid-column: 3; grid-row: 2; }
 .dpad-btn.down { grid-column: 2; grid-row: 3; }
+.look-pad {
+  display: flex;
+  gap: 8px;
+}
+.look-btn {
+  min-width: 84px;
+  min-height: 48px;
+  touch-action: none;
+  user-select: none;
+}
 .talk-btn { min-width: 140px; }
 .transcript {
   overflow: auto;
@@ -318,6 +316,8 @@ dialog::backdrop { background: rgba(16, 10, 32, 0.55); }
     flex-direction: column;
   }
   .stage { order: -1; }
+  #world-canvas { height: 320px; }
+  .touch-bar { flex-wrap: wrap; }
   .transcript { max-height: 140px; }
   .banner { font-size: 0.92rem; }
   .dialogue-overlay {

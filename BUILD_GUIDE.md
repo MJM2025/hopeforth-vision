@@ -10,12 +10,12 @@ If you are in crisis, contact local emergency services or a crisis line (for exa
 
 ## 1. What you are building
 
-Hopeforth Vision is a supportive, fictional top-down RPG about emotional awareness, coping skills, and gentle self-reflection.
+Hopeforth Vision is a supportive, fictional 3D third-person RPG about emotional awareness, coping skills, and gentle self-reflection. It runs in desktop and mobile browsers. No download is required.
 
 The live site is a **static browser game**:
 
 - Enter a name
-- Walk a town and enter seven locations
+- Walk Hopeforth Town in third person and enter seven locations
 - Talk with eight characters
 - Choose dialogue options
 - Practice optional techniques
@@ -63,10 +63,11 @@ Run site commands from the repository root, the folder that contains `index.html
 ├── css/style.css
 ├── js/
 │   ├── engine.js           # player, world, dialogue, quests, saves
-│   ├── app.js              # walking, touch, dialogue, buttons
+│   ├── app.js              # walking, camera look, touch, dialogue, buttons
 │   ├── art.js              # title, place, and portrait image paths
-│   ├── maps.js             # town and location maps
-│   ├── render.js           # canvas drawing
+│   ├── world3d.js          # town and interior layout
+│   ├── view3d.js           # Three.js third-person view
+│   ├── vendor/             # Three.js
 │   └── paths.js            # relative URLs for /hopeforth-vision/
 ├── assets/                 # title, place, and portrait paintings
 ├── data/
@@ -136,16 +137,17 @@ Stop the server with `Ctrl+C`.
 2. Enter a name, or leave the field empty to play as `Traveler`.
 3. If this browser already has saves, choose one or start a new game.
 4. Click **Begin**.
-5. You arrive at **Safe Haven**. The starter quest **Finding Solid Ground** begins.
+5. You arrive in **Hopeforth Town**. The starter quest **Finding Solid Ground** begins.
 
-Walk with the arrow keys, WASD, or the on-screen pad. Step through the south door to reach the town path, then walk into another doorway to visit that place. Stand near a person and press **E** or **Talk**.
+Walk with the arrow keys, WASD, or the on-screen pad. Drag the view, or use **Look**, to turn the camera. Stand at a doorway and press **E** or **Talk** to enter. Inside, stand near a person and press **E** or **Talk**.
 
 A short play path:
 
 ```text
+walk to Safe Haven, press E
 walk up to Alex, press E
 1
-walk out the door
+walk to the door, press E
 walk to Quiet Garden and enter
 walk to Mira, press E
 1
@@ -170,7 +172,7 @@ The command box accepts the same commands as the terminal game. Commands are cas
 
 | Command | What it does |
 | --- | --- |
-| `look` | Describe the current location, people, and paths |
+| `look` | Describe the current location, people, and paths. In the 3D view, drag or use Look to turn the camera |
 | `people` | List people here |
 | `status` | Show name, mood, energy, resilience, awareness, relationships |
 | `journal` | Show recent journal lines and offer a new entry |
@@ -490,6 +492,6 @@ npm install
 npm start
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173), enter a name, then: walk to Alex → Talk → Quiet Garden → Save.
+Open [http://127.0.0.1:4174](http://127.0.0.1:4174), enter a name, then: walk to Safe Haven → Talk with Alex → Quiet Garden → Save.
 
 Vercel: Framework **Other**, root **repository root**, empty build command, empty output directory.

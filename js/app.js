@@ -10,16 +10,17 @@ import {
   restoreSession,
 } from "./accounts.js";
 import {
-  INTERIORS,
-  TOWN,
   collides,
-  doorAt,
-  getScene,
+  defaultTownPose,
+  getScene3d,
+  interiorSpawn,
+  isLegacyPose,
+  nearbyDoor,
   nearbyNpc,
-  spawnPose,
-} from "./maps.js";
-import { cameraFor, drawWorld } from "./render.js";
-import { artUrl, placeArtFor, portraitForSpeaker } from "./art.js";
+  townSpawn,
+} from "./world3d.js";
+import { HopeforthView } from "./view3d.js";
+import { artUrl, portraitForSpeaker } from "./art.js";
 
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -34,15 +35,12 @@ const choiceRow = document.getElementById("choice-row");
 const pathButtons = document.getElementById("path-buttons");
 const peopleButtons = document.getElementById("people-buttons");
 const canvas = document.getElementById("world-canvas");
-const ctx = canvas.getContext("2d");
 const promptEl = document.getElementById("world-prompt");
 const talkBtn = document.getElementById("talk-btn");
 const dialogueOverlay = document.getElementById("dialogue-overlay");
 const dialogueSpeaker = document.getElementById("dialogue-speaker");
 const dialogueText = document.getElementById("dialogue-text");
 const dialoguePortrait = document.getElementById("dialogue-portrait");
-const placeArt = document.getElementById("place-art");
-const placeArtImage = document.getElementById("place-art-image");
 
 const journalDialog = document.getElementById("journal-dialog");
 const techniquesDialog = document.getElementById("techniques-dialog");
@@ -52,11 +50,14 @@ const crisisDialog = document.getElementById("crisis-dialog");
 
 const keys = new Set();
 const touchDirs = new Set();
+const lookDirs = new Set();
 let game = null;
+let view = null;
 let playing = false;
 let lastTime = 0;
 let doorLockUntil = 0;
 let lastPrompt = "";
+let lookPointer = null;
 
 function showLoginError(message) {
   const error = document.getElementById("login-error");
@@ -144,47 +145,65 @@ function typingInField() {
   return active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
 }
 
-function interiorSpawn(locationId) {
-  const room = INTERIORS[locationId] || INTERIORS.safe_haven;
-  return spawnPose(locationId, room.spawn.x, room.spawn.y, room.spawn.facing);
-}
-
-function townSpawn(locationId) {
-  const door = TOWN.doors[locationId] || TOWN.doors.safe_haven;
-  return spawnPose("town", door.spawnX, door.spawnY, "down");
-}
-
 function placeForScene(sceneId, locationId) {
   if (sceneId === "town") return townSpawn(locationId || "safe_haven");
   return interiorSpawn(sceneId || locationId || "safe_haven");
 }
 
+function ensurePose() {
+  if (!game) return;
+  if (!game.pose || isLegacyPose(game.pose) || game.pose.scene !== game.world.scene) {
+    game.setPose(game.world.scene === "town" ? defaultTownPose() : placeForScene(game.world.scene, game.world.currentLocation));
+  } else {
+    game.setPose({
+      ...game.pose,
+      scene: game.world.scene,
+      z: Number(game.pose.z),
+      yaw: Number(game.pose.yaw || 0),
+      cameraYaw: Number(game.pose.cameraYaw ?? game.pose.yaw ?? 0),
+      pitch: Number(game.pose.pitch ?? -0.28),
+    });
+  }
+}
+
 function syncPoseAfterTravel(previousScene) {
   if (!game) return;
   const scene = game.world.scene;
-  if (scene === previousScene && game.pose && game.pose.scene === scene) return;
-  const pose = placeForScene(scene, game.world.currentLocation);
-  game.setPose(pose);
+  if (scene === previousScene && game.pose && game.pose.scene === scene && !isLegacyPose(game.pose)) return;
+  game.setPose(placeForScene(scene, game.world.currentLocation));
   doorLockUntil = performance.now() + 450;
 }
 
 function currentPrompt() {
   if (!game || game.dialogue.currentDialogue) return "";
   const pose = game.pose;
-  const scene = getScene(pose.scene);
-  const npc = nearbyNpc(scene, pose.x, pose.y);
+  const scene = getScene3d(pose.scene);
+  const npc = nearbyNpc(scene, pose.x, pose.z);
   if (npc) {
     const name = (game.characters[npc.id] || {}).name || npc.id;
     return `E / Talk: speak with ${name}`;
   }
-  const door = doorAt(scene, pose.x, pose.y);
+  const door = nearbyDoor(scene, pose.x, pose.z);
   if (door && door.type === "enter") {
     const place = (game.locations[door.locationId] || {}).name || door.locationId;
-    return `Walk in to enter ${place}`;
+    return `E / Talk: enter ${place}`;
   }
-  if (door && door.type === "exit") return "Walk out to the town path";
+  if (door && door.type === "exit") return "E / Talk: return to the town path";
   if (pose.scene !== "town") return "Walk to the door to return to town";
-  return "Walk to a doorway to visit a place";
+  return "Walk to a doorway to visit a place. Drag to look around.";
+}
+
+function updateDialoguePortrait(speaker) {
+  const portrait = portraitForSpeaker(speaker);
+  if (!portrait) {
+    dialoguePortrait.classList.add("hidden");
+    dialoguePortrait.removeAttribute("src");
+    dialoguePortrait.alt = "";
+    return;
+  }
+  dialoguePortrait.classList.remove("hidden");
+  dialoguePortrait.src = artUrl(portrait.src);
+  dialoguePortrait.alt = portrait.alt;
 }
 
 function render(snapshot) {
@@ -203,7 +222,6 @@ function render(snapshot) {
     : "Guest play. Create an account on the start screen to keep an online save.";
   refreshLoginUi();
   document.getElementById("location-name").textContent = snapshot.location.name || "Unknown place";
-  updatePlaceArt(snapshot.scene);
 
   pathButtons.innerHTML = "";
   if (snapshot.scene === "town") {
@@ -282,32 +300,6 @@ function render(snapshot) {
   lastPrompt = prompt;
 }
 
-function updatePlaceArt(sceneId) {
-  const art = placeArtFor(sceneId);
-  if (!art) {
-    placeArt.classList.add("hidden");
-    placeArtImage.removeAttribute("src");
-    placeArtImage.alt = "";
-    return;
-  }
-  placeArt.classList.remove("hidden");
-  placeArtImage.src = artUrl(art.src);
-  placeArtImage.alt = art.alt;
-}
-
-function updateDialoguePortrait(speaker) {
-  const portrait = portraitForSpeaker(speaker);
-  if (!portrait) {
-    dialoguePortrait.classList.add("hidden");
-    dialoguePortrait.removeAttribute("src");
-    dialoguePortrait.alt = "";
-    return;
-  }
-  dialoguePortrait.classList.remove("hidden");
-  dialoguePortrait.src = artUrl(portrait.src);
-  dialoguePortrait.alt = portrait.alt;
-}
-
 function runCommand(command) {
   const previousScene = game.world.scene;
   const cmd = String(command || "").trim().toLowerCase();
@@ -373,13 +365,13 @@ function runCommand(command) {
 function interact() {
   if (!game || !playing || game.dialogue.currentDialogue || modalOpen()) return;
   const pose = game.pose;
-  const scene = getScene(pose.scene);
-  const npc = nearbyNpc(scene, pose.x, pose.y);
+  const scene = getScene3d(pose.scene);
+  const npc = nearbyNpc(scene, pose.x, pose.z);
   if (npc) {
     runCommand(`talk ${npc.id}`);
     return;
   }
-  const door = doorAt(scene, pose.x, pose.y);
+  const door = nearbyDoor(scene, pose.x, pose.z);
   if (door && door.type === "enter") {
     game.visitLocation(door.locationId, interiorSpawn(door.locationId));
     doorLockUntil = performance.now() + 450;
@@ -389,85 +381,54 @@ function interact() {
     doorLockUntil = performance.now() + 450;
     render(game.snapshot());
   }
+}
+
+function applyLook(dx, dy) {
+  if (!game || !playing) return;
+  const pose = game.pose;
+  pose.cameraYaw = (pose.cameraYaw ?? pose.yaw ?? 0) - dx * 0.005;
+  pose.pitch = Math.max(-0.85, Math.min(-0.08, (pose.pitch ?? -0.28) - dy * 0.004));
+  game.setPose(pose);
 }
 
 function movePlayer(dt) {
   if (!game || !playing || game.dialogue.currentDialogue || modalOpen() || typingInField()) return;
-  let dx = 0;
-  let dy = 0;
-  if (keys.has("arrowleft") || keys.has("a") || touchDirs.has("left")) dx -= 1;
-  if (keys.has("arrowright") || keys.has("d") || touchDirs.has("right")) dx += 1;
-  if (keys.has("arrowup") || keys.has("w") || touchDirs.has("up")) dy -= 1;
-  if (keys.has("arrowdown") || keys.has("s") || touchDirs.has("down")) dy += 1;
-  if (!dx && !dy) return;
+  let lookX = 0;
+  if (keys.has("q") || lookDirs.has("left")) lookX -= 1;
+  if (keys.has("r") || lookDirs.has("right")) lookX += 1;
+  if (lookX) applyLook(lookX * 180 * dt, 0);
 
-  const length = Math.hypot(dx, dy) || 1;
-  const speed = 118;
+  let strafe = 0;
+  let forward = 0;
+  if (keys.has("arrowleft") || keys.has("a") || touchDirs.has("left")) strafe -= 1;
+  if (keys.has("arrowright") || keys.has("d") || touchDirs.has("right")) strafe += 1;
+  if (keys.has("arrowup") || keys.has("w") || touchDirs.has("up")) forward += 1;
+  if (keys.has("arrowdown") || keys.has("s") || touchDirs.has("down")) forward -= 1;
+  if (!strafe && !forward) return;
+
+  const length = Math.hypot(strafe, forward) || 1;
+  const yaw = game.pose.cameraYaw ?? game.pose.yaw ?? 0;
+  const speed = 5.2;
+  const dx = ((Math.sin(yaw) * -forward) + (Math.cos(yaw) * strafe)) / length;
+  const dz = ((Math.cos(yaw) * -forward) + (Math.sin(yaw) * -strafe)) / length;
   const pose = game.pose;
-  const scene = getScene(pose.scene);
-  const nextX = pose.x + (dx / length) * speed * dt;
-  const nextY = pose.y + (dy / length) * speed * dt;
-  if (!collides(scene, nextX, pose.y)) pose.x = nextX;
-  if (!collides(scene, pose.x, nextY)) pose.y = nextY;
-  if (Math.abs(dx) > Math.abs(dy)) pose.facing = dx < 0 ? "left" : "right";
-  else pose.facing = dy < 0 ? "up" : "down";
+  const scene = getScene3d(pose.scene);
+  const nextX = pose.x + dx * speed * dt;
+  const nextZ = pose.z + dz * speed * dt;
+  if (!collides(scene, nextX, pose.z)) pose.x = nextX;
+  if (!collides(scene, pose.x, nextZ)) pose.z = nextZ;
+  pose.yaw = Math.atan2(-dx, -dz);
+  pose.facing = Math.abs(dx) > Math.abs(dz) ? (dx < 0 ? "left" : "right") : (dz < 0 ? "up" : "down");
   game.setPose(pose);
-
-  if (performance.now() < doorLockUntil) return;
-  const door = doorAt(scene, pose.x, pose.y);
-  if (door && door.type === "enter") {
-    game.visitLocation(door.locationId, interiorSpawn(door.locationId));
-    doorLockUntil = performance.now() + 450;
-    render(game.snapshot());
-  } else if (door && door.type === "exit") {
-    game.visitTown(townSpawn(door.locationId));
-    doorLockUntil = performance.now() + 450;
-    render(game.snapshot());
-  }
 }
 
-function fitCanvas() {
-  const wrap = canvas.parentElement;
-  const width = Math.max(280, Math.floor(wrap.clientWidth));
-  const height = Math.max(260, Math.min(440, Math.floor(width * 0.62)));
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
-}
-
-function frame(time) {
-  const dt = Math.min(0.05, (time - lastTime) / 1000 || 0.016);
-  lastTime = time;
-  if (playing && game) {
-    fitCanvas();
-    movePlayer(dt);
-    const camera = cameraFor(game.pose, canvas);
-    const prompt = currentPrompt();
-    if (prompt !== lastPrompt) {
-      promptEl.textContent = prompt;
-      lastPrompt = prompt;
-    }
-    drawWorld(ctx, {
-      pose: game.pose,
-      camera,
-      time,
-      characters: game.characters,
-      prompt,
-    });
-  }
-  requestAnimationFrame(frame);
-}
-
-function beginPlay() {
+async function beginPlay() {
   playing = true;
-  if (!game.pose || !Number.isFinite(game.pose.x)) {
-    game.setPose(placeForScene(game.world.scene, game.world.currentLocation));
-  } else {
-    game.pose.scene = game.world.scene;
-  }
+  ensurePose();
   doorLockUntil = performance.now() + 450;
+  if (view) await view.setScene(game.world.scene);
   render(game.snapshot());
+  canvas.scrollIntoView({ block: "center", inline: "nearest" });
   canvas.focus({ preventScroll: true });
 }
 
@@ -475,12 +436,37 @@ async function boot() {
   try {
     const content = await loadContent();
     game = new Game(content);
+    view = new HopeforthView(canvas);
+    await view.ready;
     await restoreSession();
     refreshLoginUi();
   } catch (error) {
     loadError.textContent = `The game could not load its story files. ${error.message}`;
     loadError.classList.remove("hidden");
   }
+}
+
+function frame(time) {
+  const dt = Math.min(0.05, (time - lastTime) / 1000 || 0.016);
+  lastTime = time;
+  if (playing && game && view) {
+    view.resize();
+    movePlayer(dt);
+    const prompt = currentPrompt();
+    if (prompt !== lastPrompt) {
+      promptEl.textContent = prompt;
+      lastPrompt = prompt;
+    }
+    view.setScene(game.world.scene);
+    view.updatePlayer(game.pose);
+    view.updateCamera(game.pose);
+    view.render();
+    canvas.dataset.scene = game.pose.scene;
+    canvas.dataset.x = String(game.pose.x);
+    canvas.dataset.z = String(game.pose.z);
+    canvas.dataset.yaw = String(game.pose.cameraYaw ?? game.pose.yaw ?? 0);
+  }
+  requestAnimationFrame(frame);
 }
 
 startForm.addEventListener("submit", async (event) => {
@@ -494,7 +480,7 @@ startForm.addEventListener("submit", async (event) => {
   if (saveName) game.load(saveName);
   else game.startNew(name);
   await game.applyPendingDailyReward();
-  beginPlay();
+  await beginPlay();
   refreshLoginUi();
 });
 
@@ -566,6 +552,7 @@ document.getElementById("save-form").addEventListener("submit", async (event) =>
     await game.save(document.getElementById("save-name").value);
     await refreshRemoteSaves();
     render(game.snapshot());
+    canvas.scrollIntoView({ block: "center", inline: "nearest" });
   }
 });
 
@@ -578,6 +565,7 @@ document.getElementById("load-form").addEventListener("submit", (event) => {
       game.applyPendingDailyReward().then(() => {
         beginPlay();
         render(game.snapshot());
+        canvas.scrollIntoView({ block: "center", inline: "nearest" });
       });
     }
   }
@@ -616,9 +604,41 @@ document.querySelectorAll("[data-dir]").forEach((button) => {
   button.addEventListener("pointercancel", end);
 });
 
-canvas.addEventListener("pointerdown", () => {
-  canvas.focus({ preventScroll: true });
+document.querySelectorAll("[data-look]").forEach((button) => {
+  const dir = button.dataset.look;
+  const start = (event) => {
+    event.preventDefault();
+    lookDirs.add(dir);
+  };
+  const end = (event) => {
+    event.preventDefault();
+    lookDirs.delete(dir);
+  };
+  button.addEventListener("pointerdown", start);
+  button.addEventListener("pointerup", end);
+  button.addEventListener("pointerleave", end);
+  button.addEventListener("pointercancel", end);
 });
+
+canvas.addEventListener("pointerdown", (event) => {
+  canvas.focus({ preventScroll: true });
+  lookPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!lookPointer || lookPointer.id !== event.pointerId) return;
+  applyLook(event.clientX - lookPointer.x, event.clientY - lookPointer.y);
+  lookPointer.x = event.clientX;
+  lookPointer.y = event.clientY;
+});
+
+function endLook(event) {
+  if (lookPointer && lookPointer.id === event.pointerId) lookPointer = null;
+}
+
+canvas.addEventListener("pointerup", endLook);
+canvas.addEventListener("pointercancel", endLook);
 
 boot();
 requestAnimationFrame(frame);
