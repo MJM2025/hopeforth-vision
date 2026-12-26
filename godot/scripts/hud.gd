@@ -1,14 +1,22 @@
 extends CanvasLayer
 
+signal begin_requested(player_name: String)
+signal load_requested
+signal save_requested
+
 var disclaimer: Label
 var stats: Label
+var location_label: Label
 var hint: Label
 var prompt: Label
 var notice: Label
 var start_panel: PanelContainer
+var title_art: TextureRect
 var name_edit: LineEdit
 var begin_button: Button
+var load_button: Button
 var dialogue_panel: PanelContainer
+var portrait: TextureRect
 var speaker_label: Label
 var dialogue_text: Label
 var choices_box: VBoxContainer
@@ -21,8 +29,9 @@ var journal_text: RichTextLabel
 var journal_edit: LineEdit
 var crisis_panel: PanelContainer
 var buttons: HBoxContainer
+var fade: ColorRect
 
-var nearby_npc_name: String = ""
+var nearby_prompt: String = ""
 
 
 func _ready() -> void:
@@ -31,19 +40,24 @@ func _ready() -> void:
 	GameState.stats_changed.connect(_refresh_stats)
 	GameState.journal_changed.connect(_refresh_journal)
 	GameState.notice.connect(_show_notice)
+	GameState.location_changed.connect(_on_location_changed)
 	begin_button.pressed.connect(_on_begin)
+	load_button.pressed.connect(func() -> void: load_requested.emit())
 	continue_button.pressed.connect(_on_continue)
 	_build_techniques()
 	_refresh_stats()
 	_refresh_journal()
 	_set_play_ui(false)
 	start_panel.visible = true
+	title_art.visible = true
 	dialogue_panel.visible = false
 	techniques_panel.visible = false
 	journal_panel.visible = false
 	crisis_panel.visible = false
 	prompt.visible = false
 	notice.visible = false
+	load_button.visible = GameState.has_save()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -68,14 +82,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_journal()
 		elif play_key.physical_keycode == KEY_C:
 			_toggle_crisis()
+		elif play_key.physical_keycode == KEY_F5:
+			save_requested.emit()
+		elif play_key.physical_keycode == KEY_F9:
+			load_requested.emit()
 
 
-func set_nearby_npc(npc_name: String) -> void:
-	nearby_npc_name = npc_name
-	if npc_name.is_empty() or GameState.dialogue_open() or GameState.menu_open:
+func set_nearby_prompt(text: String) -> void:
+	nearby_prompt = text
+	if text.is_empty() or GameState.dialogue_open() or GameState.menu_open:
 		prompt.visible = false
 	else:
-		prompt.text = "Press E to talk with %s" % npc_name
+		prompt.text = text
 		prompt.visible = true
 
 
@@ -83,6 +101,7 @@ func show_dialogue(view: Dictionary) -> void:
 	dialogue_panel.visible = true
 	speaker_label.text = str(view.get("speaker", "Narrator"))
 	dialogue_text.text = str(view.get("text", ""))
+	_set_portrait(speaker_label.text)
 	for child in choices_box.get_children():
 		child.queue_free()
 	var choices: Array = view.get("choices", [])
@@ -109,14 +128,23 @@ func hide_dialogue() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _on_begin() -> void:
-	GameState.start_game(name_edit.text)
+func hide_title() -> void:
 	start_panel.visible = false
+	title_art.visible = false
 	_set_play_ui(true)
 	_refresh_stats()
 	_refresh_journal()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_show_notice("Welcome, %s. Walk with WASD. Talk with Alex by pressing E." % GameState.player_name)
+	_on_location_changed(GameState.current_location)
+
+
+func fade_to(alpha: float, duration: float = 0.25) -> void:
+	var tween := create_tween()
+	tween.tween_property(fade, "color:a", alpha, duration)
+	await tween.finished
+
+
+func _on_begin() -> void:
+	begin_requested.emit(name_edit.text)
 
 
 func _choose(index: int) -> void:
@@ -218,6 +246,10 @@ func _refresh_journal() -> void:
 		journal_text.text = "\n".join(GameState.journal)
 
 
+func _on_location_changed(location_id: String) -> void:
+	location_label.text = GameState.location_name(location_id)
+
+
 func _show_notice(text: String) -> void:
 	notice.text = text
 	notice.visible = not text.is_empty()
@@ -225,9 +257,21 @@ func _show_notice(text: String) -> void:
 
 func _set_play_ui(visible_play: bool) -> void:
 	stats.visible = visible_play
+	location_label.visible = visible_play
 	hint.visible = visible_play
 	buttons.visible = visible_play
-	hint.text = "WASD move   Mouse look   E talk   T techniques   J journal   C crisis"
+	hint.text = "WASD move   Mouse look   E talk / enter   T techniques   J journal   C crisis   F5 save   F9 load"
+
+
+func _set_portrait(speaker: String) -> void:
+	var key := speaker.strip_edges().to_lower()
+	var path := "res://assets/portrait-%s.jpg" % key
+	if ResourceLoader.exists(path):
+		portrait.texture = load(path)
+		portrait.visible = true
+	else:
+		portrait.texture = null
+		portrait.visible = false
 
 
 func _build_ui() -> void:
@@ -236,6 +280,16 @@ func _build_ui() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	title_art = TextureRect.new()
+	title_art.name = "TitleArt"
+	title_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	title_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/title-hopeforth.jpg"):
+		title_art.texture = load("res://assets/title-hopeforth.jpg")
+	root.add_child(title_art)
 
 	disclaimer = _label()
 	disclaimer.name = "Disclaimer"
@@ -256,6 +310,15 @@ func _build_ui() -> void:
 	stats.offset_bottom = 82
 	root.add_child(stats)
 
+	location_label = _label()
+	location_label.name = "Location"
+	location_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	location_label.offset_left = 16
+	location_label.offset_right = -16
+	location_label.offset_top = 82
+	location_label.offset_bottom = 106
+	root.add_child(location_label)
+
 	hint = _label()
 	hint.name = "Hint"
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -269,8 +332,8 @@ func _build_ui() -> void:
 	prompt.name = "Prompt"
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.offset_left = -220
-	prompt.offset_right = 220
+	prompt.offset_left = -260
+	prompt.offset_right = 260
 	prompt.offset_top = -80
 	prompt.offset_bottom = -52
 	root.add_child(prompt)
@@ -288,30 +351,32 @@ func _build_ui() -> void:
 	buttons = HBoxContainer.new()
 	buttons.name = "Buttons"
 	buttons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	buttons.offset_left = -420
+	buttons.offset_left = -620
 	buttons.offset_right = -16
-	buttons.offset_top = 84
-	buttons.offset_bottom = 120
+	buttons.offset_top = 108
+	buttons.offset_bottom = 144
 	root.add_child(buttons)
 	_add_button(buttons, "Techniques", _toggle_techniques)
 	_add_button(buttons, "Journal", _toggle_journal)
 	_add_button(buttons, "Rest", _on_rest)
+	_add_button(buttons, "Save", func() -> void: save_requested.emit())
+	_add_button(buttons, "Load", func() -> void: load_requested.emit())
 	_add_button(buttons, "Crisis", _toggle_crisis)
 
 	start_panel = _panel("StartPanel")
 	start_panel.set_anchors_preset(Control.PRESET_CENTER)
-	start_panel.offset_left = -260
-	start_panel.offset_right = 260
-	start_panel.offset_top = -150
-	start_panel.offset_bottom = 150
+	start_panel.offset_left = -280
+	start_panel.offset_right = 280
+	start_panel.offset_top = -40
+	start_panel.offset_bottom = 210
 	root.add_child(start_panel)
 	var start_box := _panel_box(start_panel)
 	var title := _label()
-	title.text = "Hopeforth Vision"
+	title.text = "Hopeforth"
 	start_box.add_child(title)
 	var start_copy := _label()
 	start_copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	start_copy.text = "A quiet room, one conversation, and optional practices. This is not therapy. If you are in crisis, contact local emergency services or 988 in the US."
+	start_copy.text = "Walk the town, enter quiet places, and talk with the people who live here. This is not therapy. If you are in crisis, contact local emergency services or 988 in the US."
 	start_box.add_child(start_copy)
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Traveler"
@@ -319,15 +384,34 @@ func _build_ui() -> void:
 	begin_button = Button.new()
 	begin_button.text = "Begin"
 	start_box.add_child(begin_button)
+	load_button = Button.new()
+	load_button.text = "Load save"
+	start_box.add_child(load_button)
 
 	dialogue_panel = _panel("DialoguePanel")
 	dialogue_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	dialogue_panel.offset_left = 80
-	dialogue_panel.offset_right = -80
-	dialogue_panel.offset_top = -280
+	dialogue_panel.offset_left = 40
+	dialogue_panel.offset_right = -40
+	dialogue_panel.offset_top = -320
 	dialogue_panel.offset_bottom = -128
 	root.add_child(dialogue_panel)
-	var dialogue_box := _panel_box(dialogue_panel)
+	var dialogue_margin := MarginContainer.new()
+	dialogue_margin.add_theme_constant_override("margin_left", 12)
+	dialogue_margin.add_theme_constant_override("margin_right", 12)
+	dialogue_margin.add_theme_constant_override("margin_top", 12)
+	dialogue_margin.add_theme_constant_override("margin_bottom", 12)
+	dialogue_panel.add_child(dialogue_margin)
+	var dialogue_row := HBoxContainer.new()
+	dialogue_row.add_theme_constant_override("separation", 12)
+	dialogue_margin.add_child(dialogue_row)
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(120, 160)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	dialogue_row.add_child(portrait)
+	var dialogue_box := VBoxContainer.new()
+	dialogue_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogue_row.add_child(dialogue_box)
 	speaker_label = _label()
 	dialogue_box.add_child(speaker_label)
 	dialogue_text = _label()
@@ -398,6 +482,13 @@ func _build_ui() -> void:
 	crisis_copy.text = "If you are in crisis, this game cannot help in an emergency. Contact local emergency services or a crisis line (e.g. 988 in the US). This project is fictional and is not therapy."
 	crisis_box.add_child(crisis_copy)
 	_add_button(crisis_box, "Close", _close_menus)
+
+	fade = ColorRect.new()
+	fade.name = "Fade"
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.color = Color(0.05, 0.04, 0.03, 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(fade)
 
 
 func _label() -> Label:

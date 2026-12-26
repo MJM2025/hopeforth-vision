@@ -15,7 +15,24 @@ var scripted_move: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	spring_arm.add_excluded_object(get_rid())
 	spring_arm.top_level = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var head := get_node_or_null("Head") as MeshInstance3D
+	if head and head.mesh == null:
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.22
+		sphere.height = 0.44
+		head.mesh = sphere
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.78, 0.62, 0.48)
+		head.material_override = mat
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_update_camera()
+
+
+func place_at(pos: Vector3, yaw: float = 0.0) -> void:
+	global_position = pos
+	rotation.y = yaw
+	velocity = Vector3.ZERO
+	camera_yaw = yaw
 	_update_camera()
 
 
@@ -38,7 +55,6 @@ func _physics_process(delta: float) -> void:
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
 
-	# Unity-style CharacterController idea: read axes, normalize, face move dir, move at a simple speed.
 	var horizontal := 0.0
 	var vertical := 0.0
 	if scripted_move != Vector2.ZERO:

@@ -1,51 +1,58 @@
 {
+  "town": {
+    "name": "Hopeforth Town",
+    "description": "A golden-hour village of cobblestone paths, stone cottages, and warm windows. Places open from the street.",
+    "aliases": ["town", "village", "path", "town path"],
+    "exits": ["safe_haven", "garden", "library", "community_kitchen", "riverside", "overlook", "workshop"],
+    "characters": []
+  },
   "safe_haven": {
     "name": "Safe Haven",
     "description": "A quiet, warm room with soft light. A comfortable chair and a journal sit nearby. This place feels safe.",
     "aliases": ["haven", "safe haven", "home"],
-    "exits": ["garden", "library", "community_kitchen"],
+    "exits": ["town"],
     "characters": ["alex"]
   },
   "garden": {
     "name": "Quiet Garden",
     "description": "A small enclosed garden with a bench under a tree. Leaves shift in a light breeze. The air feels a little lighter here.",
     "aliases": ["quiet garden", "quiet_garden"],
-    "exits": ["safe_haven", "riverside", "overlook"],
+    "exits": ["town"],
     "characters": ["mira"]
   },
   "library": {
     "name": "Lantern Library",
     "description": "Shelves of well-worn books, a long table, and a lamp that makes reading feel unhurried. Paper and quiet company live here.",
     "aliases": ["lantern library", "books"],
-    "exits": ["safe_haven", "workshop"],
+    "exits": ["town"],
     "characters": ["jun"]
   },
   "community_kitchen": {
     "name": "Community Kitchen",
     "description": "A shared kitchen with a kettle, mismatched mugs, and a chalkboard of simple meal notes. People come and go without ceremony.",
     "aliases": ["kitchen", "community kitchen"],
-    "exits": ["safe_haven", "workshop"],
+    "exits": ["town"],
     "characters": ["rowan", "jordan"]
   },
   "riverside": {
     "name": "Riverside Path",
     "description": "A slow river moves past smooth stones. The path is wide enough to walk beside someone, or alone.",
     "aliases": ["river", "riverside path"],
-    "exits": ["garden", "overlook"],
+    "exits": ["town"],
     "characters": ["elena"]
   },
   "overlook": {
     "name": "Hill Overlook",
     "description": "A low hill with a view of rooftops and trees. The wind is honest here. There is room to sit with whatever is present.",
     "aliases": ["hill", "hill overlook"],
-    "exits": ["garden", "riverside"],
+    "exits": ["town"],
     "characters": ["soren"]
   },
   "workshop": {
     "name": "Open Workshop",
     "description": "Tools rest on a pegboard. A stool faces a half-finished wooden box. The room smells faintly of cedar and tea.",
     "aliases": ["open workshop", "shop"],
-    "exits": ["library", "community_kitchen"],
+    "exits": ["town"],
     "characters": ["kai"]
   }
 }
