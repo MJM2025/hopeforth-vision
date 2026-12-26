@@ -24,6 +24,13 @@
 
     <main id="main">
       <section id="start-screen" class="panel start-panel">
+        <img
+          class="title-art"
+          src="assets/title-hopeforth.jpg"
+          alt="Hopeforth village at golden hour, with the town name in the sky"
+          width="1280"
+          height="720"
+        />
         <h1>Hopeforth Town</h1>
         <p class="lede">
           Walk a quiet town, visit each place, talk with people who listen, and try optional practices.
@@ -115,11 +122,19 @@
         </aside>
 
         <section class="stage panel">
+          <figure id="place-art" class="place-art hidden">
+            <img id="place-art-image" alt="" width="1280" height="720" />
+          </figure>
           <div class="world-wrap">
             <canvas id="world-canvas" tabindex="0" aria-label="Hopeforth town map"></canvas>
             <div id="dialogue-overlay" class="dialogue-overlay hidden">
-              <p id="dialogue-speaker" class="dialogue-speaker"></p>
-              <p id="dialogue-text"></p>
+              <div class="dialogue-body">
+                <img id="dialogue-portrait" class="dialogue-portrait hidden" alt="" width="864" height="1152" />
+                <div class="dialogue-copy">
+                  <p id="dialogue-speaker" class="dialogue-speaker"></p>
+                  <p id="dialogue-text"></p>
+                </div>
+              </div>
               <div id="choice-row" class="choice-row hidden"></div>
             </div>
             <p id="world-prompt" class="world-prompt"></p>

@@ -74,7 +74,17 @@ main {
   padding: 18px;
 }
 
-.start-panel { max-width: 640px; margin: 24px auto; }
+.start-panel { max-width: 760px; margin: 24px auto; }
+.title-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 0 0 16px;
+  background: #2a1848;
+}
 .login-box, .daily-box {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -154,6 +164,20 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
 }
+.place-art {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #2a1848;
+}
+.place-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
 .world-wrap {
   position: relative;
   background: #c5d4ea;
@@ -185,9 +209,25 @@ button:disabled {
   border-radius: 12px;
   padding: 10px 12px;
   box-shadow: var(--shadow);
-  max-height: 46%;
+  max-height: 62%;
   overflow: auto;
 }
+.dialogue-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.dialogue-portrait {
+  width: 92px;
+  height: 118px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+  background: #2a1848;
+}
+.dialogue-copy { min-width: 0; }
 .dialogue-overlay .choice-row { margin-top: 8px; }
 .dialogue-speaker {
   margin: 0 0 4px;
@@ -284,6 +324,10 @@ dialog::backdrop { background: rgba(16, 10, 32, 0.55); }
     position: static;
     max-height: none;
     margin: 8px;
+  }
+  .dialogue-portrait {
+    width: 76px;
+    height: 98px;
   }
   .choice-row button {
     flex: 1 1 100%;
